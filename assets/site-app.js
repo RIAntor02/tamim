@@ -1148,7 +1148,7 @@
           <div class="scrim-footer"></div>
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 pt-14 pb-8 z-10">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15 text-center md:text-left">
             <!-- Col 1 -->
             <div class="flex flex-col items-center md:items-start space-y-4">
@@ -1274,7 +1274,7 @@
 
     return `
       <!-- SECTION 1: HERO -->
-      <section class="relative overflow-hidden bg-hero border-b border-white/15">
+      <section class="hero-fullscreen sec-textured relative overflow-hidden bg-hero border-b border-white/15">
         <div class="hidden lg:block bg-photo-layer">
           <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}" style="object-position: right center;" />
           <div class="scrim-hero"></div>
@@ -1285,7 +1285,7 @@
                class="w-full h-[240px] sm:h-[340px] md:h-[400px] object-cover object-right-top" />
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-24 lg:min-h-[600px] flex items-center z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 py-12 sm:py-16 lg:py-20 flex items-center z-10">
           <div class="w-full lg:w-[55%] space-y-5 sm:space-y-6">
             <div class="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-[var(--accent-gold)]/70 bg-[#0B1526]/80 text-gold-light text-xs sm:text-sm font-semibold">
               ${esc(hero.badge)}
@@ -1333,8 +1333,8 @@
       </section>
 
       <!-- SECTION 2: TRUSTED BY CLIENTS -->
-      <section class="bg-sec-trusted border-b border-[#E3D9C7] py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="sec-textured w-full bg-sec-trusted border-b border-[#DED2BC] py-9 sm:py-11">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="flex items-center justify-center gap-4 mb-6">
             <span class="h-[1px] w-12 sm:w-28 bg-[#C8B99E]"></span>
             <p class="text-xs uppercase tracking-[0.2em] text-ink font-extrabold text-center">${esc(tb.title)}</p>
@@ -1354,8 +1354,8 @@
       </section>
 
       <!-- SECTION 2.5: FEATURED VIDEO BRIEFING (SCROLL AUTOPLAY) -->
-      <section id="featured-video-section" class="relative py-14 sm:py-20 bg-[#F7F9FC] border-b border-line overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="featured-video-section" class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-briefing border-b border-[#DFD8CA] overflow-hidden">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <!-- Left: Auto-Play Video Frame -->
             <div class="lg:col-span-6">
@@ -1419,13 +1419,13 @@
       </section>
 
       <!-- SECTION 3: SPECIALIZED LEGAL SERVICES -->
-      <section class="relative py-14 sm:py-20 bg-sec-services border-b border-line overflow-hidden">
+      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-services border-b border-line overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(srvSec.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-white"></div>
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-line">
             <div class="max-w-2xl">
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(srvSec.eyebrow)}</p>
@@ -1471,13 +1471,13 @@
       </section>
 
       <!-- SECTION 4: WHY CHOOSE -->
-      <section class="relative bg-sec-why border-b border-[#CFE0D5] py-14 sm:py-20 overflow-hidden">
+      <section class="section-fullscreen sec-textured relative bg-sec-why border-b border-[#C8D9CE] py-16 sm:py-24 overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(wc.backgroundImage || '/images/courthouse-bg.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-sage"></div>
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             <div class="lg:col-span-5">
               <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-emerald-800">${esc(t('chamberStandards'))}</p>
@@ -1507,13 +1507,13 @@
       </section>
 
       <!-- SECTION 5: NOTABLE LEGAL OUTCOMES -->
-      <section class="relative py-14 sm:py-20 bg-sec-cases border-b border-[#D2DCE8] overflow-hidden">
+      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-cases border-b border-[#CBD6E2] overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(casesSec.backgroundImage || '/images/law-desk-gavel.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-slate"></div>
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">${esc(t('provenTrackRecord'))}</p>
@@ -1549,8 +1549,8 @@
       </section>
 
       <!-- SECTION 6: LATEST ARTICLES & INSIGHTS -->
-      <section class="py-14 sm:py-20 bg-sec-blog border-b border-[#E7DEC9]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-blog border-b border-[#E2D6BE]">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(t('legalKnowledgeBase'))}</p>
@@ -1590,12 +1590,12 @@
       </section>
 
       <!-- SECTION 7: CLIENT TESTIMONIALS -->
-      <section class="relative py-14 sm:py-20 bg-sec-reviews border-b border-[#DDD9E8] overflow-hidden">
+      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-reviews border-b border-[#D8D3C8] overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(testSec.backgroundImage || '/images/tax-advisory-desk.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-lavender"></div>
         </div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
           <div class="text-center max-w-2xl mx-auto mb-12">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-300 text-ink text-xs font-extrabold uppercase tracking-widest">
               ${icon('Star', 'w-3.5 h-3.5 text-amber-500', 'currentColor')} ${esc(testSec.eyebrow)}
@@ -1625,7 +1625,7 @@
       </section>
 
       <!-- SECTION 8: FINAL CTA BANNER -->
-      <section class="relative py-14 sm:py-16 bg-sec-cta text-white overflow-hidden">
+      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-cta text-white overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(cta.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-cta"></div>
@@ -1653,7 +1653,7 @@
 
   function renderPageBanner(eyebrow, heading, subtitle, bgImage = '/images/courthouse-scales.jpg') {
     return `
-      <section class="relative overflow-hidden border-b-2 border-[var(--accent-gold)] py-12 sm:py-16 text-center bg-hero text-white">
+      <section class="banner-fullscreen sec-textured relative overflow-hidden border-b-2 border-[var(--accent-gold)] py-16 sm:py-24 text-center bg-hero text-white">
         <div class="bg-photo-layer">
           <img src="${esc(bgImage)}" alt="" />
           <div class="scrim-dark-banner"></div>
@@ -1673,12 +1673,12 @@
     const a = state.data.aboutPage || {};
     const s = state.data.settings || {};
     return `
-      <section class="relative overflow-hidden bg-hero text-white border-b-2 border-[var(--accent-gold)] py-12 sm:py-20">
+      <section class="hero-fullscreen sec-textured relative overflow-hidden bg-hero text-white border-b-2 border-[var(--accent-gold)] py-16 sm:py-24">
         <div class="bg-photo-layer">
           <img src="${esc(a.bannerImage || '/images/courthouse-scales.jpg')}" alt="" />
           <div class="scrim-dark-banner"></div>
         </div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-5">
               <div class="bg-white p-3 rounded-2xl border border-slate-300 max-w-md mx-auto">
@@ -1710,8 +1710,8 @@
         </div>
       </section>
 
-      <section class="py-12 bg-white border-b border-line">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="sec-textured w-full py-14 sm:py-16 bg-sec-trusted border-b border-[#DED2BC]">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             ${(a.stats || []).map((st, idx) => {
               const ac = getAccent('', idx);
@@ -1725,8 +1725,8 @@
         </div>
       </section>
 
-      <section class="py-14 sm:py-20 bg-sec-why">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-why">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="text-center max-w-2xl mx-auto mb-12">
             <p class="text-xs uppercase tracking-[0.22em] text-emerald-800 font-extrabold">${esc(t('qualificationsStanding'))}</p>
             <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-1.5">${esc(t('legalCredentialsHeading'))}</h2>
@@ -1757,8 +1757,8 @@
     return `
       ${renderPageBanner(sec.eyebrow, sec.heading, sec.pageSubtitle, sec.bannerImage || '/images/law-desk-gavel.jpg')}
 
-      <section class="py-14 sm:py-16 bg-sec-services">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-services">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 space-y-7">
           ${services.map((srv, idx) => {
             const ac = getAccent(srv.color, idx);
             return `
@@ -1797,7 +1797,7 @@
         </div>
       </section>
 
-      <section class="py-14 sm:py-16 bg-sec-trusted border-t border-[#E2D8C5]">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-trusted border-t border-[#DED2BC]">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-10">
             <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">${esc(t('commonQuestions'))}</p>
@@ -1831,8 +1831,8 @@
     return `
       ${renderPageBanner(cp.eyebrow, cp.heading, cp.subtitle, cp.bannerImage || '/images/law-desk-gavel.jpg')}
 
-      <section class="py-14 bg-sec-cases">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-cases">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="flex flex-wrap justify-center gap-2.5 mb-10">
             <button data-case-filter="all" class="pill-filter px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${state.caseFilter === 'all' ? 'btn-brand' : 'bg-white border border-slate-300 text-ink'}">${esc(t('allCases'))} (${allCases.length})</button>
             ${cats.map(cat => `
@@ -1889,8 +1889,8 @@
     return `
       ${renderPageBanner(bp.eyebrow, bp.heading, bp.subtitle, bp.bannerImage || '/images/tax-advisory-desk.jpg')}
 
-      <section class="py-12 bg-sec-blog">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-blog">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="flex flex-col md:flex-row items-center justify-between gap-5 mb-10">
             <div class="flex flex-wrap justify-center md:justify-start gap-2">
               <button data-blog-filter="all" class="pill-filter px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${state.blogFilter === 'all' ? 'btn-brand' : 'bg-white border border-slate-300 text-ink'}">${esc(t('allTopics'))} (${published.length})</button>
@@ -1952,7 +1952,7 @@
     const post = (state.data.posts || []).find(p => p.slug === slug);
     if (!post) {
       return `
-        <div class="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center space-y-4 bg-sec-blog">
+        <div class="section-fullscreen sec-textured flex flex-col items-center justify-center px-4 text-center space-y-4 bg-sec-blog">
           <h1 class="font-legal text-3xl font-bold text-ink">${esc(t('articleNotFound'))}</h1>
           <p class="text-muted text-sm">${esc(t('articleNotFoundDesc'))}</p>
           <a href="/blog" data-nav="/blog" class="btn-brand px-6 py-2.5 rounded-full text-sm">${esc(t('backToBlog'))}</a>
@@ -1962,7 +1962,7 @@
     const related = (state.data.posts || []).filter(p => p.published !== false && p.slug !== slug).slice(0, 2);
 
     return `
-      <article class="bg-sec-blog py-10 sm:py-16">
+      <article class="section-fullscreen sec-textured bg-sec-blog py-14 sm:py-20">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <a href="/blog" data-nav="/blog" class="inline-flex items-center gap-2 text-sm font-extrabold text-brand underline mb-6">
             ${icon('ArrowLeft', 'w-4 h-4')} ${esc(t('backToAllArticles'))}
@@ -2027,8 +2027,8 @@
     return `
       ${renderPageBanner(cp.eyebrow, cp.heading, cp.subtitle, cp.bannerImage || '/images/cyber-law-workspace.jpg')}
 
-      <section class="py-12 sm:py-20 bg-sec-trusted">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-trusted">
+        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
             <div class="lg:col-span-5 space-y-5">
               <div class="min-card rounded-xl p-5 sm:p-7 space-y-5">

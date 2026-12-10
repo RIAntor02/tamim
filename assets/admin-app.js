@@ -1900,6 +1900,52 @@
           </div>
         </div>
 
+        <!-- QUICK GA4 TAG, META PIXEL & CONVERSION TRACKING IN SETTINGS -->
+        <div class="${CARD_CLS} space-y-5 border-2 border-blue-300 bg-gradient-to-b from-white to-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="font-legal text-lg font-bold text-slate-900 flex items-center gap-2">
+                ${icon('Zap', 'w-5 h-5 text-brand')} Meta Pixel, GA4 Tag &amp; Analytics Tracking
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">
+                এখানে <strong>Google Analytics 4 (GA4)</strong> ও <strong>Meta Pixel ID</strong> বসিয়ে <strong>Save Changes</strong> দিলেই ফর্ম সাবমিশন ও WhatsApp ক্লিক ট্র্যাকিং চালু হয়ে যাবে।
+              </p>
+            </div>
+            <button type="button" id="jump-to-seo-tab-btn" class="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-brand text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-blue-100">
+              ${icon('Globe', 'w-3.5 h-3.5')} Full SEO, GEO &amp; Pixel Center &rarr;
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="${LABEL_CLS}">Google Analytics 4 Measurement ID (GA4 Tag)</label>
+              <input data-bind="analytics.ga4MeasurementId" type="text" value="${esc((d.analytics && d.analytics.ga4MeasurementId) || '')}" placeholder="G-XXXXXXXXXX" class="${INPUT_CLS} font-mono font-bold bg-white" />
+            </div>
+            <div>
+              <label class="${LABEL_CLS}">Meta Pixel ID (Facebook Pixel)</label>
+              <input data-bind="analytics.metaPixelId" type="text" value="${esc((d.analytics && d.analytics.metaPixelId) || '')}" placeholder="e.g. 123456789012345" class="${INPUT_CLS} font-mono font-bold bg-white" />
+            </div>
+            <div>
+              <label class="${LABEL_CLS}">Google Tag Manager ID (GTM — Optional)</label>
+              <input data-bind="analytics.gtmContainerId" type="text" value="${esc((d.analytics && d.analytics.gtmContainerId) || '')}" placeholder="GTM-XXXXXXX" class="${INPUT_CLS} font-mono bg-white" />
+            </div>
+            <div>
+              <label class="${LABEL_CLS}">Google Search Console Verification Code</label>
+              <input data-bind="analytics.gscVerification" type="text" value="${esc((d.analytics && d.analytics.gscVerification) || '')}" placeholder="google-site-verification code" class="${INPUT_CLS} font-mono bg-white" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+              <input data-bind-check="analytics.trackConversions" type="checkbox" class="w-4 h-4 accent-[#1B365D]" ${(!d.analytics || d.analytics.trackConversions !== false) ? 'checked' : ''} />
+              Enable Auto Conversion Events (GA4 <code>generate_lead</code> + Meta <code>Lead</code> &amp; <code>Contact</code>)
+            </label>
+            <span class="text-[11px] font-bold text-emerald-700">
+              ${((d.analytics && d.analytics.ga4MeasurementId) || (d.analytics && d.analytics.metaPixelId)) ? '✓ Tracking Configured' : 'Ready to configure'}
+            </span>
+          </div>
+        </div>
+
         <div class="${CARD_CLS} flex flex-wrap items-center justify-between gap-4">
           <div>
             <h4 class="font-legal text-base font-bold text-slate-900">Backup &amp; Restore Site Data</h4>
@@ -2147,7 +2193,7 @@
       { id: 'categories', label: 'Categories', icon: 'FolderKanban' },
       { id: 'header-footer', label: 'Mega Menu & Footer', icon: 'PanelTop' },
       { id: 'inbox', label: 'Client Inbox', icon: 'Inbox', badge: unreadCount },
-      { id: 'seo-analytics', label: 'SEO, GEO & Analytics', icon: 'Globe' },
+      { id: 'seo-analytics', label: 'SEO, GA4 & Meta Pixel', icon: 'Globe' },
       { id: 'settings', label: 'Theme & Settings', icon: 'Settings' }
     ];
 
@@ -2415,6 +2461,13 @@
           showToast('Restore error: ' + err.message, true);
         }
       });
+    });
+
+        const jumpSeoBtn = document.getElementById('jump-to-seo-tab-btn');
+    if (jumpSeoBtn) jumpSeoBtn.addEventListener('click', () => {
+      state.activeTab = 'seo-analytics';
+      render();
+      window.scrollTo(0, 0);
     });
 
     const logoutBtn = document.getElementById('logout-btn');
