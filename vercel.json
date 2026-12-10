@@ -1,0 +1,56 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "api/_data/**"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    },
+    {
+      "source": "/tech/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/seo-endpoints?type=sitemap" },
+    { "source": "/robots.txt", "destination": "/api/seo-endpoints?type=robots" },
+    { "source": "/llms.txt", "destination": "/api/seo-endpoints?type=llms" },
+    { "source": "/api/auth.php", "destination": "/api/auth" },
+    { "source": "/api/cms.php", "destination": "/api/cms" },
+    { "source": "/api/inquiries.php", "destination": "/api/inquiries" },
+    { "source": "/api/upload.php", "destination": "/api/upload" },
+    { "source": "/api/test-whatsapp.php", "destination": "/api/test-whatsapp" },
+    { "source": "/api/update-zip.php", "destination": "/api/update-zip" },
+    { "source": "/api/seo-endpoints.php", "destination": "/api/seo-endpoints" },
+    { "source": "/tech", "destination": "/tech/index.html" },
+    { "source": "/tech/", "destination": "/tech/index.html" },
+    {
+      "source": "/((?!api/|assets/|images/|uploads/|tech/|sitemap\\.xml|robots\\.txt|llms\\.txt|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
