@@ -767,7 +767,7 @@
   // Compact & Touch-Friendly Language Switcher Pill [ EN | বাংলা ]
   function renderLangToggle(compact = false) {
     const isEn = state.lang === 'en';
-    const pad = compact ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs';
+    const pad = compact ? 'px-2 py-1 text-[10.5px] sm:px-2.5 sm:text-[11px]' : 'px-2.5 xl:px-3 py-1.5 text-xs';
     return `
       <div class="inline-flex items-center rounded-lg border border-white/25 bg-white/10 p-0.5 shrink-0" role="group" aria-label="Language Switcher">
         <button type="button" data-set-lang="en"
@@ -812,7 +812,7 @@
       if (mKey) {
         return `
           <button type="button" data-mega-btn="${mKey}" data-nav-track="${esc(link.href)}" aria-expanded="false"
-                  class="nav-item-link flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
+                  class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
             <span class="text-gold-light">${icon(navIconName, 'w-4 h-4')}</span>
             <span>${esc(link.label)}</span>
             <span class="mega-chev inline-flex text-slate-300">${icon('ChevronDown', 'w-3.5 h-3.5')}</span>
@@ -822,7 +822,7 @@
 
       return `
         <a href="${esc(link.href)}" data-nav="${esc(link.href)}" data-nav-track="${esc(link.href)}"
-           class="nav-item-link flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
+           class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
           <span class="text-gold-light">${icon(navIconName, 'w-4 h-4')}</span>
           <span>${esc(link.label)}</span>
           <span class="nav-underline absolute bottom-0 left-3 right-3 h-[2px] bg-[var(--accent-gold-light)] ${active ? 'block' : 'hidden'}"></span>
@@ -1012,26 +1012,26 @@
     `;
 
     return `
-      <header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-hero border-b border-white/15">
+      <header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-hero border-b border-white/15 shadow-md">
         <div class="relative">
-          <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-2 h-[76px]">
-              <!-- Brand Logo (min-w-0 prevents overflow on small phones) -->
-              <a href="/" data-nav="/" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
+          <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12">
+            <div class="flex items-center justify-between gap-2 sm:gap-3 min-h-[72px] sm:min-h-[76px] py-1.5">
+              <!-- Complete Full-Name Brand Logo (Zero Left Gap, Zero Truncation on Mobile & Desktop) -->
+              <a href="/" data-nav="/" class="flex items-center gap-2 sm:gap-3 shrink-0 max-w-[calc(100%-122px)] sm:max-w-none">
                 ${logo('w-9 h-9 sm:w-11 sm:h-11 shrink-0', s.logoUrl)}
-                <div class="leading-tight min-w-0">
-                  <span class="block font-legal text-sm sm:text-lg xl:text-xl font-bold text-white truncate">${esc(s.siteName)}</span>
-                  <span class="block text-[10px] sm:text-xs text-gold-light font-medium tracking-wide truncate">${esc(s.tagline)}</span>
+                <div class="leading-tight">
+                  <span class="block font-legal text-[15px] sm:text-lg xl:text-xl font-bold text-white tracking-tight whitespace-nowrap">${esc(s.siteName)}</span>
+                  <span class="block text-[9.5px] sm:text-xs text-gold-light font-medium leading-snug">${esc(s.tagline)}</span>
                 </div>
               </a>
 
               <!-- Desktop Navigation -->
-              <nav class="hidden lg:flex items-center gap-1 xl:gap-2">${desktopLinks}</nav>
+              <nav class="hidden lg:flex items-center gap-0.5 xl:gap-1.5">${desktopLinks}</nav>
 
               <!-- Desktop Right Controls: Language Pill + Consultation CTA -->
-              <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+              <div class="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
                 ${renderLangToggle(false)}
-                <button data-open-consult="" class="btn-gold px-4 xl:px-5 py-2.5 rounded-lg text-xs xl:text-sm inline-flex items-center gap-2 whitespace-nowrap">
+                <button data-open-consult="" class="btn-gold px-3.5 xl:px-5 py-2.5 rounded-lg text-xs xl:text-sm inline-flex items-center gap-1.5 xl:gap-2 whitespace-nowrap">
                   ${icon('Calendar', 'w-4 h-4')}
                   <span>${esc(h.ctaLabel || t('bookConsultation'))}</span>
                   ${icon('ArrowRight', 'w-4 h-4')}
@@ -1039,9 +1039,9 @@
               </div>
 
               <!-- Mobile & Tablet Right Controls: 1-Tap Language Pill + Hamburger Menu -->
-              <div class="flex lg:hidden items-center gap-2 shrink-0">
+              <div class="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
                 ${renderLangToggle(true)}
-                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-2 rounded-lg text-gold-light border border-white/25">
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-1.5 sm:p-2 rounded-lg text-gold-light border border-white/25 bg-white/5">
                   ${icon(state.mobileMenuOpen ? 'X' : 'Menu', 'w-5 h-5 sm:w-6 sm:h-6')}
                 </button>
               </div>
@@ -1182,7 +1182,7 @@
           <div class="scrim-footer"></div>
         </div>
 
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 pt-14 pb-8 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pb-10 z-10">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15 text-center md:text-left">
             <!-- Col 1 -->
             <div class="flex flex-col items-center md:items-start space-y-4">
@@ -1314,46 +1314,47 @@
           <div class="scrim-hero"></div>
         </div>
 
-        <div class="lg:hidden w-full bg-hero border-b border-white/15">
+        <div class="lg:hidden relative w-full bg-hero border-b border-white/15 overflow-hidden">
           <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}"
-               class="w-full h-[240px] sm:h-[340px] md:h-[400px] object-cover object-right-top" />
+               class="w-full h-[230px] sm:h-[340px] md:h-[400px] object-cover object-right-top" />
+          <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--hero-bg)] to-transparent"></div>
         </div>
 
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 py-12 sm:py-16 lg:py-20 flex items-center z-10">
-          <div class="w-full lg:w-[55%] space-y-5 sm:space-y-6">
-            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-[var(--accent-gold)]/70 bg-[#0B1526]/80 text-gold-light text-xs sm:text-sm font-semibold">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-14 lg:py-24 lg:min-h-[600px] flex items-center z-10">
+          <div class="w-full lg:w-[55%] space-y-4 sm:space-y-6">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-[var(--accent-gold)]/70 bg-[#0B1526]/85 text-gold-light text-[11px] sm:text-sm font-semibold">
               ${esc(hero.badge)}
             </div>
 
-            <h1 class="font-legal text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-bold leading-[1.18] text-white">
+            <h1 class="font-legal text-[26px] sm:text-4xl md:text-5xl lg:text-[50px] font-bold leading-[1.2] text-white">
               ${esc(hero.headlineMain)}
-              <span class="block text-gold-light mt-1.5">${esc(hero.headlineGold)}</span>
+              <span class="block text-gold-light mt-1 sm:mt-1.5">${esc(hero.headlineGold)}</span>
             </h1>
 
             <p class="text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">${esc(hero.subheadline)}</p>
 
-            <div class="inline-flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-[#102038] border border-[var(--accent-gold)]/55 text-white max-w-full">
+            <div class="flex sm:inline-flex items-center gap-3 px-3.5 sm:px-4 py-3 rounded-xl bg-[#102038] border border-[var(--accent-gold)]/55 text-white w-full sm:w-auto">
               <span class="text-gold-light shrink-0">${icon('Award', 'w-5 h-5')}</span>
-              <div class="leading-tight min-w-0">
+              <div class="leading-snug min-w-0">
                 <p class="text-xs sm:text-sm font-bold text-white">${esc(s.advocateName)} — <span class="text-gold-light">${esc(s.consultationFeeNote)}</span></p>
                 <p class="text-[11px] text-slate-300 mt-0.5">${esc(s.education)} • ${esc(t('advocateCourtSub'))}</p>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="${esc(getTelHref())}" class="btn-gold px-6 sm:px-7 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center gap-2">
-                ${icon('PhoneCall', 'w-4 h-4')}
-                <span>${esc(hero.primaryBtnText)}</span>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+              <a href="${esc(getTelHref())}" class="btn-gold px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-base inline-flex items-center justify-center gap-1.5 sm:gap-2">
+                ${icon('PhoneCall', 'w-4 h-4 shrink-0')}
+                <span class="truncate">${esc(hero.primaryBtnText)}</span>
               </a>
-              <a href="${esc(getWaCallHref())}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp px-5 sm:px-6 py-3.5 rounded-full bg-emerald-600 text-white border border-emerald-400/50 text-sm sm:text-base font-bold inline-flex items-center gap-2">
-                ${icon('MessageCircle', 'w-4 h-4')}
-                <span>${esc(hero.whatsappCallBtnText || t('whatsappCallBtn'))}</span>
+              <a href="${esc(getWaCallHref())}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-emerald-600 text-white border border-emerald-400/50 text-xs sm:text-base font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2">
+                ${icon('MessageCircle', 'w-4 h-4 shrink-0')}
+                <span class="truncate">${esc(hero.whatsappCallBtnText || t('whatsappCallBtn'))}</span>
               </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 pt-3 border-t border-white/15 max-w-xl">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3 border-t border-white/15 max-w-xl">
               ${(hero.highlights || []).map((hl, idx) => `
-                <div class="flex items-center gap-3 ${idx > 0 ? 'sm:border-l sm:border-[var(--accent-gold)]/35 sm:pl-4' : ''}">
+                <div class="flex items-center gap-3 bg-white/[0.04] sm:bg-transparent border border-white/10 sm:border-0 rounded-xl px-3 py-2.5 sm:p-0 ${idx > 0 ? 'sm:border-l sm:border-[var(--accent-gold)]/35 sm:pl-4' : ''}">
                   <span class="text-gold-light shrink-0">${icon(hl.icon, 'w-5 h-5')}</span>
                   <div class="leading-tight">
                     <p class="text-xs sm:text-sm font-bold text-white">${esc(hl.title)}</p>
@@ -1367,17 +1368,17 @@
       </section>
 
       <!-- SECTION 2: TRUSTED BY CLIENTS -->
-      <section class="sec-textured w-full bg-sec-trusted border-b border-[#DED2BC] py-9 sm:py-11">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured w-full bg-sec-trusted border-b border-[#DED2BC] py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-center gap-4 mb-6">
             <span class="h-[1px] w-12 sm:w-28 bg-[#C8B99E]"></span>
             <p class="text-xs uppercase tracking-[0.2em] text-ink font-extrabold text-center">${esc(tb.title)}</p>
             <span class="h-[1px] w-12 sm:w-28 bg-[#C8B99E]"></span>
           </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             ${(tb.items || []).map((item, idx) => `
-              <div class="flex items-center justify-center gap-2.5 sm:gap-3 px-2 ${idx > 0 ? 'lg:border-l lg:border-[#D7CCB8]' : ''}">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#D7CCB8] flex items-center justify-center text-brand shrink-0">
+              <div class="flex items-center justify-start lg:justify-center gap-2.5 sm:gap-3 bg-white/80 lg:bg-transparent border border-[#D7CCB8] lg:border-0 rounded-xl p-3 lg:p-0 lg:px-2 ${idx > 0 ? 'lg:border-l lg:border-[#D7CCB8]' : ''}">
+                <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-[#D7CCB8] flex items-center justify-center text-brand shrink-0">
                   ${icon(item.icon, 'w-4 h-4 sm:w-5 sm:h-5')}
                 </span>
                 <span class="text-xs sm:text-sm font-bold text-ink leading-snug">${esc(item.label)}</span>
@@ -1388,18 +1389,28 @@
       </section>
 
       <!-- SECTION 2.5: FEATURED VIDEO BRIEFING (SCROLL AUTOPLAY) -->
-      <section id="featured-video-section" class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-briefing border-b border-[#DFD8CA] overflow-hidden">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section id="featured-video-section" class="sec-textured relative py-14 sm:py-20 bg-sec-briefing border-b border-[#DFD8CA] overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <!-- Left: Auto-Play Video Frame -->
-            <div class="lg:col-span-6">
-              <div class="rounded-2xl overflow-hidden border-2 border-[#D2DCE8] bg-[#0B1526] relative">
+            <!-- Left: Mobile & Desktop Optimized 16:9 Video Frame -->
+            <div class="lg:col-span-6 w-full">
+              <div class="rounded-2xl overflow-hidden border-2 border-[#D2DCE8] bg-[#091426] shadow-lg">
                 <div class="h-1.5 bg-[var(--accent-gold)]"></div>
-                <div id="scroll-video-player-host" data-video-url="${esc(s.introVideoUrl || '')}" class="relative w-full aspect-video min-h-[230px] sm:min-h-[320px] bg-black flex items-center justify-center overflow-hidden">
-                  <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}" class="w-full h-full object-cover object-right-top opacity-70" />
-                  <span class="absolute w-14 h-14 rounded-full bg-[var(--accent-gold-light)] text-[#0E1726] flex items-center justify-center">
-                    ${icon('Play', 'w-6 h-6 ml-0.5', 'currentColor')}
-                  </span>
+                <div id="scroll-video-player-host" data-video-url="${esc(s.introVideoUrl || '')}" class="video-embed-frame">
+                  <button type="button" id="scroll-video-play-trigger" aria-label="Play Video Briefing"
+                          class="video-poster-trigger group cursor-pointer text-left focus:outline-none">
+                    <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}"
+                         class="w-full h-full object-cover object-right-top transition-transform duration-500 group-hover:scale-105" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#091426]/90 via-[#091426]/35 to-transparent"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                      <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[var(--accent-gold-light)] text-[#0E1726] flex items-center justify-center shadow-xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-110">
+                        ${icon('Play', 'w-6 h-6 sm:w-7 sm:h-7 ml-0.5', 'currentColor')}
+                      </span>
+                      <span class="mt-3 px-3.5 py-1 rounded-full bg-[#091426]/85 border border-[var(--accent-gold)]/60 text-gold-light text-xs sm:text-sm font-bold tracking-wide">
+                        ${esc(state.lang === 'bn' ? 'ভিডিও ব্রিফিং প্লে করুন' : 'Tap to Play Briefing')}
+                      </span>
+                    </div>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1429,13 +1440,13 @@
                 </ul>
               ` : ''}
 
-              <div class="flex flex-wrap items-center gap-3 pt-2">
-                <a href="${esc(getTelHref())}" class="btn-brand px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center gap-2">
+              <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-2">
+                <a href="${esc(getTelHref())}" class="btn-brand w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center justify-center gap-2">
                   ${icon('PhoneCall', 'w-4 h-4 text-gold-light')}
                   <span>${esc(hero.primaryBtnText || t('callLabel'))}</span>
                 </a>
                 <a href="${esc(getWaHref(state.lang === 'bn' ? 'আসসালামু আলাইকুম, আমি হোয়াটসঅ্যাপে আইনি পরামর্শ নিতে চাই।' : 'Assalamu Alaikum, I would like legal consultation via WhatsApp.'))}" target="_blank" rel="noopener noreferrer"
-                   class="btn-whatsapp px-5 py-3 rounded-full bg-emerald-700 border border-emerald-500/60 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                   class="btn-whatsapp w-full sm:w-auto px-5 py-3 rounded-full bg-emerald-700 border border-emerald-500/60 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2">
                   ${icon('MessageCircle', 'w-4 h-4')}
                   <span>${esc(t('whatsappMessageAlwaysOpen'))} (${esc(t('alwaysOpenTag'))})</span>
                 </a>
@@ -1453,13 +1464,13 @@
       </section>
 
       <!-- SECTION 3: SPECIALIZED LEGAL SERVICES -->
-      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-services border-b border-line overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-services border-b border-line overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(srvSec.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-white"></div>
         </div>
 
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-line">
             <div class="max-w-2xl">
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(srvSec.eyebrow)}</p>
@@ -1505,13 +1516,13 @@
       </section>
 
       <!-- SECTION 4: WHY CHOOSE -->
-      <section class="section-fullscreen sec-textured relative bg-sec-why border-b border-[#C8D9CE] py-16 sm:py-24 overflow-hidden">
+      <section class="sec-textured relative bg-sec-why border-b border-[#C8D9CE] py-14 sm:py-20 overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(wc.backgroundImage || '/images/courthouse-bg.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-sage"></div>
         </div>
 
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             <div class="lg:col-span-5">
               <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-emerald-800">${esc(t('chamberStandards'))}</p>
@@ -1523,11 +1534,11 @@
                 </a>
               </div>
             </div>
-            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
               ${(wc.items || []).map((item, idx) => {
                 const ac = getAccent('', idx);
                 return `
-                  <div class="hover-chip bg-white border border-[#C9DBD0] rounded-xl p-4 sm:p-5 text-center">
+                  <div class="hover-chip bg-white border border-[#C9DBD0] rounded-xl p-3.5 sm:p-5 text-center">
                     <div class="w-11 h-11 rounded-lg ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} flex items-center justify-center mx-auto mb-3.5">
                       ${icon(item.icon, 'w-5 h-5')}
                     </div>
@@ -1541,13 +1552,13 @@
       </section>
 
       <!-- SECTION 5: NOTABLE LEGAL OUTCOMES -->
-      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-cases border-b border-[#CBD6E2] overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-cases border-b border-[#CBD6E2] overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(casesSec.backgroundImage || '/images/law-desk-gavel.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-slate"></div>
         </div>
 
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">${esc(t('provenTrackRecord'))}</p>
@@ -1583,8 +1594,8 @@
       </section>
 
       <!-- SECTION 6: LATEST ARTICLES & INSIGHTS -->
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-blog border-b border-[#E2D6BE]">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured py-14 sm:py-20 bg-sec-blog border-b border-[#E2D6BE]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(t('legalKnowledgeBase'))}</p>
@@ -1624,12 +1635,12 @@
       </section>
 
       <!-- SECTION 7: CLIENT TESTIMONIALS -->
-      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-reviews border-b border-[#D8D3C8] overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-reviews border-b border-[#D8D3C8] overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(testSec.backgroundImage || '/images/tax-advisory-desk.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-lavender"></div>
         </div>
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="text-center max-w-2xl mx-auto mb-12">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-300 text-ink text-xs font-extrabold uppercase tracking-widest">
               ${icon('Star', 'w-3.5 h-3.5 text-amber-500', 'currentColor')} ${esc(testSec.eyebrow)}
@@ -1659,7 +1670,7 @@
       </section>
 
       <!-- SECTION 8: FINAL CTA BANNER -->
-      <section class="section-fullscreen sec-textured relative py-16 sm:py-24 bg-sec-cta text-white overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-16 bg-sec-cta text-white overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(cta.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-cta"></div>
@@ -1670,13 +1681,13 @@
           </span>
           <h2 class="font-legal text-2xl sm:text-4xl font-bold text-white">${esc(cta.heading)}</h2>
           <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base">${esc(cta.subheading)}</p>
-          <div class="flex flex-wrap justify-center gap-3.5 sm:gap-4 pt-2">
-            <button data-open-consult="" class="btn-gold px-7 sm:px-8 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center gap-2">
+          <div class="flex flex-col sm:flex-row flex-wrap justify-center items-stretch sm:items-center gap-3 sm:gap-4 pt-2 max-w-md sm:max-w-none mx-auto">
+            <button data-open-consult="" class="btn-gold w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center justify-center gap-2">
               ${icon('MessageCircle', 'w-4 h-4')}
               <span>${esc(cta.buttonText)}</span>
               ${icon('ArrowRight', 'w-4 h-4')}
             </button>
-            <a href="/contact" data-nav="/contact" class="px-6 sm:px-7 py-3.5 rounded-full bg-white text-ink font-bold text-sm sm:text-base inline-flex items-center gap-2 border border-white">
+            <a href="/contact" data-nav="/contact" class="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-white text-ink font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 border border-white">
               ${icon('PhoneCall', 'w-4 h-4 text-brand')} ${esc(t('contactChamber'))}
             </a>
           </div>
@@ -1687,7 +1698,7 @@
 
   function renderPageBanner(eyebrow, heading, subtitle, bgImage = '/images/courthouse-scales.jpg') {
     return `
-      <section class="banner-fullscreen sec-textured relative overflow-hidden border-b-2 border-[var(--accent-gold)] py-16 sm:py-24 text-center bg-hero text-white">
+      <section class="sec-textured relative overflow-hidden border-b-2 border-[var(--accent-gold)] py-12 sm:py-16 text-center bg-hero text-white">
         <div class="bg-photo-layer">
           <img src="${esc(bgImage)}" alt="" />
           <div class="scrim-dark-banner"></div>
@@ -1707,16 +1718,16 @@
     const a = state.data.aboutPage || {};
     const s = state.data.settings || {};
     return `
-      <section class="hero-fullscreen sec-textured relative overflow-hidden bg-hero text-white border-b-2 border-[var(--accent-gold)] py-16 sm:py-24">
+      <section class="sec-textured relative overflow-hidden bg-hero text-white border-b-2 border-[var(--accent-gold)] py-12 sm:py-20">
         <div class="bg-photo-layer">
           <img src="${esc(a.bannerImage || '/images/courthouse-scales.jpg')}" alt="" />
           <div class="scrim-dark-banner"></div>
         </div>
-        <div class="relative w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 z-10">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-5">
               <div class="bg-white p-3 rounded-2xl border border-slate-300 max-w-md mx-auto">
-                <img src="${esc(a.portraitImage || '/images/advocate-portrait.jpg')}" alt="${esc(a.heading)}" class="w-full h-[340px] sm:h-[420px] object-cover object-top rounded-xl" />
+                <img src="${esc(a.portraitImage || '/images/advocate-portrait.jpg')}" alt="${esc(a.heading)}" class="w-full h-[280px] sm:h-[420px] object-cover object-top rounded-xl" />
                 <div class="pt-3.5 pb-1 px-2 text-center">
                   <p class="font-legal text-lg sm:text-xl font-bold text-ink">${esc(a.heading)}</p>
                   <p class="text-xs font-bold text-brand mt-0.5">${esc(s.siteName)}</p>
@@ -1735,17 +1746,17 @@
                 ${s.secondChamber ? `<div class="flex items-start gap-2.5 bg-white/10 border border-white/20 rounded-xl p-3.5">${icon('MapPin', 'w-4 h-4 text-gold-light shrink-0 mt-0.5')}<span><strong class="block text-gold-light text-xs uppercase">${esc(t('farmgateChamber'))}</strong>${esc(s.secondChamber)}</span></div>` : ''}
                 <div class="flex items-center gap-2.5 bg-emerald-900/60 border border-emerald-400/50 rounded-xl p-3.5 sm:col-span-2">${icon('MessageCircle', 'w-4 h-4 text-emerald-300 shrink-0')}<span><strong class="text-white">${esc(s.consultationFeeNote)}</strong></span></div>
               </div>
-              <div class="flex flex-wrap gap-3.5 pt-3">
-                <button data-open-consult="" class="btn-gold px-7 py-3 rounded-full text-sm inline-flex items-center gap-2">${icon('Calendar', 'w-4 h-4')} ${esc(t('bookConsultation'))} ${icon('ArrowRight', 'w-4 h-4')}</button>
-                <a href="tel:${esc(s.whatsappNumber)}" class="px-6 py-3 rounded-full bg-white text-ink font-bold text-sm inline-flex items-center gap-2">${icon('Phone', 'w-4 h-4 text-brand')} ${esc(s.phoneDisplay)}</a>
+              <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-3.5 pt-3">
+                <button data-open-consult="" class="btn-gold w-full sm:w-auto px-7 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2">${icon('Calendar', 'w-4 h-4')} ${esc(t('bookConsultation'))} ${icon('ArrowRight', 'w-4 h-4')}</button>
+                <a href="tel:${esc(s.whatsappNumber)}" class="w-full sm:w-auto px-6 py-3 rounded-full bg-white text-ink font-bold text-sm inline-flex items-center justify-center gap-2">${icon('Phone', 'w-4 h-4 text-brand')} ${esc(s.phoneDisplay)}</a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="sec-textured w-full py-14 sm:py-16 bg-sec-trusted border-b border-[#DED2BC]">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured w-full py-12 bg-white border-b border-line">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             ${(a.stats || []).map((st, idx) => {
               const ac = getAccent('', idx);
@@ -1759,8 +1770,8 @@
         </div>
       </section>
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-why">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured py-14 sm:py-20 bg-sec-why">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center max-w-2xl mx-auto mb-12">
             <p class="text-xs uppercase tracking-[0.22em] text-emerald-800 font-extrabold">${esc(t('qualificationsStanding'))}</p>
             <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-1.5">${esc(t('legalCredentialsHeading'))}</h2>
@@ -1791,8 +1802,8 @@
     return `
       ${renderPageBanner(sec.eyebrow, sec.heading, sec.pageSubtitle, sec.bannerImage || '/images/law-desk-gavel.jpg')}
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-services">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 space-y-7">
+      <section class="sec-textured py-14 sm:py-16 bg-sec-services">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
           ${services.map((srv, idx) => {
             const ac = getAccent(srv.color, idx);
             return `
@@ -1809,7 +1820,7 @@
                     </div>
                     <p class="text-sm sm:text-base text-body leading-relaxed">${esc(srv.fullDesc || srv.shortDesc)}</p>
                     <div class="pt-1">
-                      <button data-open-consult="${esc(srv.title)}" class="btn-brand px-6 py-2.5 rounded-full text-sm inline-flex items-center gap-2">
+                      <button data-open-consult="${esc(srv.title)}" class="btn-brand w-full sm:w-auto px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2">
                         ${icon('Calendar', 'w-4 h-4 text-gold-light')} ${esc(t('consultOnService'))} ${icon('ArrowRight', 'w-4 h-4')}
                       </button>
                     </div>
@@ -1831,7 +1842,7 @@
         </div>
       </section>
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-trusted border-t border-[#DED2BC]">
+      <section class="sec-textured py-14 sm:py-16 bg-sec-trusted border-t border-[#E2D8C5]">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-10">
             <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">${esc(t('commonQuestions'))}</p>
@@ -1865,8 +1876,8 @@
     return `
       ${renderPageBanner(cp.eyebrow, cp.heading, cp.subtitle, cp.bannerImage || '/images/law-desk-gavel.jpg')}
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-cases">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured py-14 bg-sec-cases">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-wrap justify-center gap-2.5 mb-10">
             <button data-case-filter="all" class="pill-filter px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${state.caseFilter === 'all' ? 'btn-brand' : 'bg-white border border-slate-300 text-ink'}">${esc(t('allCases'))} (${allCases.length})</button>
             ${cats.map(cat => `
@@ -1923,8 +1934,8 @@
     return `
       ${renderPageBanner(bp.eyebrow, bp.heading, bp.subtitle, bp.bannerImage || '/images/tax-advisory-desk.jpg')}
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-blog">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured py-12 bg-sec-blog">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col md:flex-row items-center justify-between gap-5 mb-10">
             <div class="flex flex-wrap justify-center md:justify-start gap-2">
               <button data-blog-filter="all" class="pill-filter px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${state.blogFilter === 'all' ? 'btn-brand' : 'bg-white border border-slate-300 text-ink'}">${esc(t('allTopics'))} (${published.length})</button>
@@ -1986,7 +1997,7 @@
     const post = (state.data.posts || []).find(p => p.slug === slug);
     if (!post) {
       return `
-        <div class="section-fullscreen sec-textured flex flex-col items-center justify-center px-4 text-center space-y-4 bg-sec-blog">
+        <div class="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center space-y-4 bg-sec-blog">
           <h1 class="font-legal text-3xl font-bold text-ink">${esc(t('articleNotFound'))}</h1>
           <p class="text-muted text-sm">${esc(t('articleNotFoundDesc'))}</p>
           <a href="/blog" data-nav="/blog" class="btn-brand px-6 py-2.5 rounded-full text-sm">${esc(t('backToBlog'))}</a>
@@ -1996,7 +2007,7 @@
     const related = (state.data.posts || []).filter(p => p.published !== false && p.slug !== slug).slice(0, 2);
 
     return `
-      <article class="section-fullscreen sec-textured bg-sec-blog py-14 sm:py-20">
+      <article class="sec-textured bg-sec-blog py-10 sm:py-16">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <a href="/blog" data-nav="/blog" class="inline-flex items-center gap-2 text-sm font-extrabold text-brand underline mb-6">
             ${icon('ArrowLeft', 'w-4 h-4')} ${esc(t('backToAllArticles'))}
@@ -2061,8 +2072,8 @@
     return `
       ${renderPageBanner(cp.eyebrow, cp.heading, cp.subtitle, cp.bannerImage || '/images/cyber-law-workspace.jpg')}
 
-      <section class="section-fullscreen sec-textured py-16 sm:py-24 bg-sec-trusted">
-        <div class="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20">
+      <section class="sec-textured py-12 sm:py-20 bg-sec-trusted">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
             <div class="lg:col-span-5 space-y-5">
               <div class="min-card rounded-xl p-5 sm:p-7 space-y-5">
@@ -2341,11 +2352,10 @@
             </div>
             <div class="p-4 sm:p-5 space-y-4 bg-white max-h-[86vh] overflow-y-auto">
               ${isGDrive ? `
-                <div class="w-full aspect-video min-h-[240px] sm:min-h-[380px] rounded-xl overflow-hidden border border-slate-200 bg-black">
+                <div class="video-embed-frame rounded-xl border border-slate-200">
                   <iframe
-                    src="${esc(toGoogleDriveEmbedUrl(vidUrl))}"
+                    src="${esc(toGoogleDriveEmbedUrl(vidUrl, true))}"
                     title="${esc(s.introVideoTitle || 'Introduction Video')}"
-                    class="w-full h-full border-0"
                     allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
                     allowfullscreen></iframe>
                 </div>
@@ -2365,8 +2375,8 @@
                     allowfullscreen="true"></iframe>
                 </div>
               ` : vidUrl ? `
-                <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                  <iframe src="${esc(toEmbedVideoUrl(vidUrl))}" title="Introduction" class="w-full h-full border-0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                <div class="video-embed-frame rounded-xl border border-slate-200">
+                  <iframe src="${esc(toEmbedVideoUrl(vidUrl))}" title="Introduction" allow="autoplay; fullscreen" allowfullscreen></iframe>
                 </div>
               ` : `
                 <div class="rounded-xl overflow-hidden border border-slate-200 bg-sec-trusted">
@@ -2636,34 +2646,47 @@
     const isYt = !isGDrive && isYouTubeUrl(vidUrl);
     const isFb = !isGDrive && !isYt && isFacebookVideoUrl(vidUrl);
 
+    // Detect mobile/touch viewports so Google Drive / Facebook embeds never glitch off-screen on phones
+    const isMobileViewport = () => {
+      try {
+        return window.matchMedia('(max-width: 1023px)').matches || window.matchMedia('(pointer: coarse)').matches;
+      } catch (_) {
+        return window.innerWidth < 1024;
+      }
+    };
+
     let mounted = false;
     let nativeVideoEl = null;
     let iframeEl = null;
     let isCurrentlyVisible = false;
 
-    function hideLoadingOverlay() {
-      const ov = host.querySelector('.video-loading-overlay');
-      if (ov) ov.classList.add('is-ready');
-    }
-
-    function mountFastPlayer() {
+    function mountPlayer(userInitiated = false) {
       if (mounted) return;
+      // Ensure container has valid layout dimensions before mounting iframe on mobile
+      if (!userInitiated && (host.offsetWidth === 0 || host.offsetHeight === 0)) {
+        setTimeout(() => { if (!mounted && isCurrentlyVisible) mountPlayer(false); }, 180);
+        return;
+      }
       mounted = true;
 
       const posterUrl = state.data.hero?.heroImage || '/images/hero-banner.jpg';
 
       if (isMp4) {
         host.innerHTML = `
-          <video id="scroll-autoplay-native" src="${esc(vidUrl)}" poster="${esc(posterUrl)}"
-                 class="w-full h-full object-contain bg-black" muted playsinline loop controls preload="auto"></video>
-          <div class="video-loading-overlay absolute inset-0 video-shimmer-bg flex items-center justify-center z-10">
-            <span class="w-12 h-12 rounded-full bg-[var(--accent-gold-light)] text-[#0E1726] flex items-center justify-center">
-              ${icon('Play', 'w-5 h-5 ml-0.5', 'currentColor')}
-            </span>
-          </div>
+          <video id="scroll-autoplay-native"
+                 src="${esc(vidUrl)}"
+                 poster="${esc(posterUrl)}"
+                 ${userInitiated ? '' : 'muted'}
+                 autoplay
+                 playsinline
+                 webkit-playsinline
+                 loop
+                 controls
+                 preload="metadata"
+                 style="object-fit: contain; background: #000;"></video>
           <button type="button" id="scroll-video-mute-btn"
-                  class="absolute bottom-12 right-3 z-20 px-3 py-1.5 rounded-full bg-[#0B1526]/90 border border-white/35 text-white text-[11px] font-bold btn-brand">
-            ${esc(t('unmuteVideo'))}
+                  class="absolute bottom-12 right-3 z-20 px-3 py-1.5 rounded-full bg-[#091426]/90 border border-white/35 text-white text-[11px] font-bold btn-brand">
+            ${esc(userInitiated ? t('muteVideo') : t('unmuteVideo'))}
           </button>`;
         nativeVideoEl = host.querySelector('#scroll-autoplay-native');
         const muteBtn = host.querySelector('#scroll-video-mute-btn');
@@ -2678,64 +2701,81 @@
           });
         }
         if (nativeVideoEl) {
-          nativeVideoEl.addEventListener('loadeddata', () => {
-            hideLoadingOverlay();
-            if (isCurrentlyVisible) nativeVideoEl.play().catch(() => {});
-          }, { once: true });
-          nativeVideoEl.addEventListener('playing', hideLoadingOverlay, { once: true });
-          nativeVideoEl.addEventListener('canplay', () => {
-            hideLoadingOverlay();
-            if (isCurrentlyVisible) nativeVideoEl.play().catch(() => {});
-          });
-          nativeVideoEl.load();
+          const tryPlay = () => {
+            const p = nativeVideoEl.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                // Fallback to muted autoplay if mobile browser requires muted start
+                nativeVideoEl.muted = true;
+                if (muteBtn) muteBtn.textContent = t('unmuteVideo');
+                nativeVideoEl.play().catch(() => {});
+              });
+            }
+          };
+          nativeVideoEl.addEventListener('loadedmetadata', tryPlay, { once: true });
+          nativeVideoEl.addEventListener('canplay', tryPlay, { once: true });
+          tryPlay();
         }
         return;
       }
 
-      // Fast eager iframe mount for Google Drive, YouTube, or Facebook (zero 3.2s wait!)
       let src = '';
       if (isGDrive) {
         src = toGoogleDriveEmbedUrl(vidUrl, true);
       } else if (isYt) {
-        src = toYouTubeAutoplayEmbedUrl(vidUrl);
+        const ytMatch = vidUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
+        const muteFlag = userInitiated ? '0' : '1';
+        src = ytMatch
+          ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&mute=${muteFlag}&playsinline=1&rel=0&modestbranding=1&enablejsapi=1`
+          : toYouTubeAutoplayEmbedUrl(vidUrl);
       } else if (isFb) {
-        src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(vidUrl) + '&show_text=false&autoplay=true&mute=1&t=0';
+        const muteFlag = userInitiated ? '0' : '1';
+        src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(vidUrl)}&show_text=false&autoplay=true&mute=${muteFlag}&t=0`;
       } else {
         src = toEmbedVideoUrl(vidUrl);
       }
 
+      // Mount clean, full-bleed 16:9 iframe directly (no blocking shimmer overlay on mobile!)
       host.innerHTML = `
         <iframe
           id="scroll-autoplay-iframe"
           src="${esc(src)}"
           title="Featured Legal Briefing Video"
           loading="eager"
-          class="w-full h-full border-0 relative z-0"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture; web-share"
-          allowfullscreen></iframe>
-        <div class="video-loading-overlay absolute inset-0 video-shimmer-bg flex flex-col items-center justify-center gap-2 z-10">
-          <span class="w-12 h-12 rounded-full bg-[var(--accent-gold-light)] text-[#0E1726] flex items-center justify-center">
-            ${icon('Play', 'w-5 h-5 ml-0.5', 'currentColor')}
-          </span>
-        </div>`;
+          allowfullscreen></iframe>`;
+
       iframeEl = host.querySelector('#scroll-autoplay-iframe');
-      if (iframeEl) {
+      if (iframeEl && isYt) {
         iframeEl.addEventListener('load', () => {
-          hideLoadingOverlay();
-          if (isCurrentlyVisible && isYt) {
-            try {
-              iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
-            } catch (_) {}
-          }
+          try {
+            iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
+          } catch (_) {}
         }, { once: true });
-        // Safety fallback so shimmer never stays stuck
-        setTimeout(hideLoadingOverlay, 2400);
       }
     }
 
-    function playIfReady() {
+    // Immediate 1-tap play trigger on mobile & desktop poster
+    const triggerBtn = host.querySelector('#scroll-video-play-trigger');
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        isCurrentlyVisible = true;
+        mountPlayer(true);
+      });
+    }
+
+    function onEnterViewport() {
       isCurrentlyVisible = true;
-      if (!mounted) mountFastPlayer();
+      if (!mounted) {
+        // On mobile phones, direct MP4 & YouTube autoplay muted cleanly in-viewport;
+        // Google Drive / Facebook embeds stay on crisp poster until tapped on mobile so they never render a broken black Drive box!
+        if (isMobileViewport() && (isGDrive || isFb)) {
+          return;
+        }
+        mountPlayer(false);
+        return;
+      }
       if (nativeVideoEl) {
         nativeVideoEl.play().catch(() => {});
       } else if (iframeEl && isYt) {
@@ -2745,7 +2785,7 @@
       }
     }
 
-    function pauseIfAway() {
+    function onLeaveViewport() {
       isCurrentlyVisible = false;
       if (nativeVideoEl) {
         try { nativeVideoEl.pause(); } catch (_) {}
@@ -2757,34 +2797,24 @@
     }
 
     if ('IntersectionObserver' in window) {
-      // Pre-warm early (900px ahead of viewport) so the video is already loaded by the time user scrolls to it!
-      window.__ttdVideoPreloadObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            mountFastPlayer();
-            if (window.__ttdVideoPreloadObserver) {
-              window.__ttdVideoPreloadObserver.disconnect();
-              window.__ttdVideoPreloadObserver = null;
+      // Wait for initial route reveal paint before observing so mobile dimensions are 100% settled
+      setTimeout(() => {
+        if (!document.body.contains(host)) return;
+        window.__ttdVideoObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+              onEnterViewport();
+            } else if (!entry.isIntersecting) {
+              onLeaveViewport();
             }
-          }
-        });
-      }, { rootMargin: '900px 0px', threshold: 0 });
-      window.__ttdVideoPreloadObserver.observe(host);
-
-      // Instant play/pause observer when video section enters/leaves screen
-      window.__ttdVideoObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
-            playIfReady();
-          } else if (!entry.isIntersecting) {
-            pauseIfAway();
-          }
-        });
-      }, { threshold: [0, 0.15, 0.4] });
-      window.__ttdVideoObserver.observe(host);
+          });
+        }, { threshold: [0, 0.3, 0.6] });
+        window.__ttdVideoObserver.observe(host);
+      }, 280);
     } else {
-      mountFastPlayer();
-      playIfReady();
+      if (!isMobileViewport() || isMp4 || isYt) {
+        mountPlayer(false);
+      }
     }
   }
 
