@@ -223,10 +223,15 @@ async function kvSet(key, value) {
 
 function readBundledSiteData() {
   try {
-    const raw = fs.readFileSync(BUNDLED_DATA_FILE, 'utf8');
-    return JSON.parse(raw);
+    const data = require('../_data/site-data.json');
+    return JSON.parse(JSON.stringify(data));
   } catch (_) {
-    return {};
+    try {
+      const raw = fs.readFileSync(BUNDLED_DATA_FILE, 'utf8');
+      return JSON.parse(raw);
+    } catch (__) {
+      return {};
+    }
   }
 }
 
