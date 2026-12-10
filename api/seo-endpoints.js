@@ -10,20 +10,16 @@ function escapeXml(str) {
 }
 
 module.exports = async function handler(req, res) {
-  const urlObj = new URL(req.url, `https://${req.headers.host || 'localhost'}`);
-  const type = String((req.query && req.query.type) || urlObj.searchParams.get('type') || 'sitemap')
-    .trim()
-    .toLowerCase();
-
+  const type = String((req.query && req.query.type) || 'sitemap').toLowerCase().trim();
   const data = await readSiteData();
   const s = data.settings || {};
   const seo = data.seo || getDefaultSeoConfig();
 
-  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim() || 'https';
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
   const detectedOrigin = `${proto}://${host}`;
-  const baseUrl = seo.canonicalBaseUrl && String(seo.canonicalBaseUrl).trim()
-    ? String(seo.canonicalBaseUrl).trim().replace(/\/+$/, '')
+  const baseUrl = (seo.canonicalBaseUrl && /^https?:\/\//i.test(seo.canonicalBaseUrl.trim()))
+    ? seo.canonicalBaseUrl.trim().replace(/\/+$/, '')
     : detectedOrigin;
 
   const allowIndex = seo.robotsIndex !== false;
@@ -33,36 +29,18 @@ module.exports = async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-
     const lines = [];
     if (!allowIndex) {
       lines.push('User-agent: *', 'Disallow: /');
     } else {
-      lines.push(
-        'User-agent: *',
-        'Allow: /',
-        'Disallow: /tech/',
-        'Disallow: /api/',
-        'Disallow: /data/',
-        ''
-      );
+      lines.push('User-agent: *', 'Allow: /', 'Disallow: /tech/', 'Disallow: /api/', 'Disallow: /data/', '');
       if (allowAi) {
-        const aiBots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'Google-Extended', 'PerplexityBot', 'ClaudeBot', 'Applebot-Extended'];
-        for (const bot of aiBots) {
-          lines.push(
-            `User-agent: ${bot}`,
-            'Allow: /',
-            'Allow: /llms.txt',
-            'Disallow: /tech/',
-            'Disallow: /api/',
-            'Disallow: /data/',
-            ''
-          );
+        for (const bot of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'Google-Extended', 'PerplexityBot', 'ClaudeBot', 'Applebot-Extended']) {
+          lines.push(`User-agent: ${bot}`, 'Allow: /', 'Allow: /llms.txt', 'Disallow: /tech/', 'Disallow: /api/', 'Disallow: /data/', '');
         }
       }
     }
-    lines.push(`Sitemap: ${baseUrl}/sitemap.xml`);
-    lines.push(`LLMs-Txt: ${baseUrl}/llms.txt`);
+    lines.push(`Sitemap: ${baseUrl}/sitemap.xml`, `LLMs-Txt: ${baseUrl}/llms.txt`);
     return res.end(lines.join('\n') + '\n');
   }
 
@@ -70,47 +48,27 @@ module.exports = async function handler(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-
-    const siteName = s.siteName || 'Tax & Tech Legal';
-    const advocate = s.advocateName || 'Advocate S. M. Mahmudul (Tamim)';
-    const edu = s.education || "LL.B (Hon's), LL.M (1st Class), IU";
-    const fee = s.consultationFee || 'BDT 1,000';
-    const phone = s.phoneDisplay || '+880 1776-754726';
-    const email = s.email || 'smmahmudultamim4@gmail.com';
-    const chamber1 = s.officeAddress || 'Dhaka Bar Association, Main Building, 4th Floor, Hall Room, Dhaka-1100';
-    const chamber2 = s.secondChamber || '';
-    const hours = s.officeHours || '10:00 AM - 4:00 PM';
-    const aiSummary = seo.geoAiSummary || '';
-
     const out = [
-      `# ${siteName} — ${advocate}`,
+      `# ${s.siteName || 'Tax & Tech Legal'} — ${s.advocateName || 'Advocate S. M. Mahmudul (Tamim)'}`,
       '',
-      `> ${aiSummary}`,
+      `> ${seo.geoAiSummary || ''}`,
       '',
       '## Verified Credentials & Chamber Details',
-      `- **Lead Counsel**: ${advocate} (${edu})`,
+      `- **Lead Counsel**: ${s.advocateName || 'Advocate S. M. Mahmudul (Tamim)'} (${s.education || "LL.B (Hon's), LL.M (1st Class), IU"})`,
       '- **Bar & Tax Enrollments**: Advocate, Judge Court, Dhaka; Income Tax Lawyer (ITP of National Board of Revenue — NBR); Member, Dhaka Bar Association',
-      `- **Consultation Fee**: ${fee} (WhatsApp & Direct Chamber)`,
-      `- **Primary Chamber**: ${chamber1}`
-    ];
-    if (chamber2) {
-      out.push(`- **Evening / Second Chamber**: ${chamber2}`);
-    }
-    out.push(
-      `- **Chamber & Phone Hours**: ${hours}`,
-      `- **Direct Phone & WhatsApp**: ${phone}`,
-      `- **Email**: ${email}`,
+      `- **Consultation Fee**: ${s.consultationFee || 'BDT 1,000'} (WhatsApp & Direct Chamber)`,
+      `- **Primary Chamber**: ${s.officeAddress || ''}`,
+      s.secondChamber ? `- **Evening / Second Chamber**: ${s.secondChamber}` : '',
+      `- **Chamber & Phone Hours**: ${s.officeHours || ''}`,
+      `- **Direct Phone & WhatsApp**: ${s.phoneDisplay || '+880 1776-754726'}`,
+      `- **Email**: ${s.email || 'smmahmudultamim4@gmail.com'}`,
       '- **Languages Supported**: English (EN) & Bengali (বাংলা)',
       '',
       '## Core Legal & Tax Practice Areas'
-    );
+    ].filter(Boolean);
 
-    if (Array.isArray(data.services)) {
-      for (const srv of data.services) {
-        if (srv && srv.title) {
-          out.push(`- **${srv.title}**: ${srv.shortDesc || ''} (${baseUrl}/services)`);
-        }
-      }
+    for (const srv of (data.services || [])) {
+      if (srv.title) out.push(`- **${srv.title}**: ${srv.shortDesc || ''} (${baseUrl}/services)`);
     }
 
     out.push(
@@ -126,23 +84,9 @@ module.exports = async function handler(req, res) {
 
     if (Array.isArray(data.faqs) && data.faqs.length) {
       out.push('', '## Frequently Asked Questions');
-      for (const faq of data.faqs) {
-        const q = String((faq && faq.question) || '').trim();
-        const a = String((faq && faq.answer) || '').trim();
-        if (q && a) {
-          out.push(`### ${q}`, a, '');
-        }
-      }
-    }
-
-    if (Array.isArray(data.posts)) {
-      const pubPosts = data.posts.filter((p) => p && p.published !== false);
-      if (pubPosts.length) {
-        out.push('## Published Legal Articles');
-        for (const post of pubPosts) {
-          if (post.title && post.slug) {
-            out.push(`- [${post.title}](${baseUrl}/blog/${post.slug}): ${post.excerpt || ''}`);
-          }
+      for (const fq of data.faqs) {
+        if (fq.question && fq.answer) {
+          out.push(`### ${fq.question}`, fq.answer, '');
         }
       }
     }
@@ -150,13 +94,12 @@ module.exports = async function handler(req, res) {
     return res.end(out.join('\n') + '\n');
   }
 
-  // Default: sitemap.xml
+  // XML Sitemap
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
-
   const today = new Date().toISOString().slice(0, 10);
-  const staticRoutes = [
+  const routes = [
     { path: '/', priority: '1.0', changefreq: 'weekly' },
     { path: '/about', priority: '0.85', changefreq: 'monthly' },
     { path: '/services', priority: '0.95', changefreq: 'weekly' },
@@ -170,7 +113,7 @@ module.exports = async function handler(req, res) {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
   ];
 
-  for (const r of staticRoutes) {
+  for (const r of routes) {
     const loc = escapeXml(baseUrl + r.path);
     const enHref = escapeXml(`${baseUrl}${r.path}?lang=en`);
     const bnHref = escapeXml(`${baseUrl}${r.path}?lang=bn`);
@@ -187,22 +130,18 @@ module.exports = async function handler(req, res) {
     );
   }
 
-  if (Array.isArray(data.posts)) {
-    for (const post of data.posts) {
-      if (!post || post.published === false) continue;
-      const slug = String(post.slug || '').trim();
-      if (!slug) continue;
-      const lastmod = post.date ? String(post.date).slice(0, 10) : today;
-      const loc = escapeXml(`${baseUrl}/blog/${encodeURIComponent(slug)}`);
-      xml.push(
-        '  <url>',
-        `    <loc>${loc}</loc>`,
-        `    <lastmod>${escapeXml(lastmod)}</lastmod>`,
-        '    <changefreq>monthly</changefreq>',
-        '    <priority>0.75</priority>',
-        '  </url>'
-      );
-    }
+  for (const post of (data.posts || [])) {
+    if (post.published === false || !post.slug) continue;
+    const loc = escapeXml(`${baseUrl}/blog/${encodeURIComponent(post.slug)}`);
+    const lastmod = escapeXml(String(post.date || today).slice(0, 10));
+    xml.push(
+      '  <url>',
+      `    <loc>${loc}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.75</priority>',
+      '  </url>'
+    );
   }
 
   xml.push('</urlset>');

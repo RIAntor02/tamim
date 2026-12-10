@@ -1,18 +1,14 @@
-const crypto = require('crypto');
-const dns = require('dns');
 const fs = require('fs');
-const net = require('net');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 
 const BUNDLED_DATA_FILE = path.join(__dirname, '..', '_data', 'site-data.json');
+const LEGACY_DATA_FILE = path.join(process.cwd(), 'data', 'site-data.json');
 const TMP_DATA_FILE = path.join(os.tmpdir(), 'ttd-site-data.json');
-const TMP_BACKUPS_FILE = path.join(os.tmpdir(), 'ttd-backups.json');
-const KV_DATA_KEY = 'ttd:site_data';
-const KV_BACKUPS_KEY = 'ttd:backups';
-const SESSION_TTL_SECONDS = 43200; // 12 hours
+const TMP_RATE_LIMIT_FILE = path.join(os.tmpdir(), 'ttd-rate-limits.json');
 
-const memoryRateLimits = new Map();
+let memorySiteCache = null;
 
 function getDefaultSeoConfig() {
   return {
@@ -55,54 +51,78 @@ function getDefaultAnalyticsConfig() {
   };
 }
 
-function hashPassword(plain) {
+function hashPasswordScrypt(plain) {
   const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(String(plain), salt, 64).toString('hex');
-  return `scrypt$${salt}$${derived}`;
+  const derived = crypto.pbkdf2Sync(String(plain), salt, 100000, 32, 'sha256').toString('hex');
+  return `pbkdf2_sha256$100000$${salt}$${derived}`;
 }
 
-function verifyPassword(plain, storedHash) {
-  if (!plain || typeof storedHash !== 'string') return false;
-  if (storedHash.startsWith('scrypt$')) {
-    const parts = storedHash.split('$');
+function verifyPasswordScrypt(plain, stored) {
+  if (!plain || !stored || typeof stored !== 'string') return false;
+  if (stored.startsWith('pbkdf2_sha256$')) {
+    const parts = stored.split('$');
+    if (parts.length !== 4) return false;
+    const iterations = parseInt(parts[1], 10);
+    const salt = parts[2];
+    const expectedHex = parts[3];
+    if (!iterations || !salt || !expectedHex) return false;
+    const actualHex = crypto.pbkdf2Sync(String(plain), salt, iterations, 32, 'sha256').toString('hex');
+    const a = Buffer.from(actualHex, 'hex');
+    const b = Buffer.from(expectedHex, 'hex');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  }
+  if (stored.startsWith('scrypt$')) {
+    const parts = stored.split('$');
     if (parts.length !== 3) return false;
-    const [, salt, expectedHex] = parts;
-    if (!salt || !expectedHex) return false;
-    try {
-      const derived = crypto.scryptSync(String(plain), salt, 64);
-      const expected = Buffer.from(expectedHex, 'hex');
-      if (derived.length !== expected.length) return false;
-      return crypto.timingSafeEqual(derived, expected);
-    } catch (_) {
-      return false;
-    }
+    const salt = parts[1];
+    const expectedHex = parts[2];
+    const actualHex = crypto.scryptSync(String(plain), salt, 64).toString('hex');
+    const a = Buffer.from(actualHex, 'hex');
+    const b = Buffer.from(expectedHex, 'hex');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
   }
   return false;
 }
 
+function safeEqualStrings(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 function ensureSecurityAndDefaults(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    data = {};
-  }
-  if (!data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)) {
-    data.settings = {};
-  }
-  if (!data.settings.adminUsername) {
-    data.settings.adminUsername = 'admin';
-  }
+  if (!data || typeof data !== 'object') data = {};
+  if (!data.settings || typeof data.settings !== 'object') data.settings = {};
 
   let dirty = false;
-  const hasHash = typeof data.settings.adminPasswordHash === 'string' && data.settings.adminPasswordHash.startsWith('scrypt$');
+
+  if (process.env.ADMIN_USERNAME && process.env.ADMIN_USERNAME.trim()) {
+    data.settings.adminUsername = process.env.ADMIN_USERNAME.trim();
+  } else if (!data.settings.adminUsername) {
+    data.settings.adminUsername = 'admin';
+    dirty = true;
+  }
+
+  if (!data.settings.logoUrl) {
+    data.settings.logoUrl = '/images/site-logo.svg';
+    dirty = true;
+  }
+
+  if (typeof data.settings.sessionVersion !== 'number') {
+    data.settings.sessionVersion = 1;
+    dirty = true;
+  }
+
+  const hasValidScrypt = typeof data.settings.adminPasswordHash === 'string' && (data.settings.adminPasswordHash.startsWith('pbkdf2_sha256$') || data.settings.adminPasswordHash.startsWith('scrypt$'));
   const legacyPlain = typeof data.settings.adminPassword === 'string' ? data.settings.adminPassword : '';
 
-  if (!hasHash) {
-    if (legacyPlain && legacyPlain !== '********') {
-      data.settings.adminPasswordHash = hashPassword(legacyPlain);
-      data.settings.mustChangeDefaultPassword = legacyPlain === '1234';
-    } else {
-      data.settings.adminPasswordHash = hashPassword('1234');
-      data.settings.mustChangeDefaultPassword = true;
-    }
+  if (!hasValidScrypt) {
+    const seed = (legacyPlain && legacyPlain !== '********') ? legacyPlain : '1234';
+    data.settings.adminPasswordHash = hashPasswordScrypt(seed);
+    data.settings.mustChangeDefaultPassword = (seed === '1234' && !process.env.ADMIN_PASSWORD);
     dirty = true;
   }
 
@@ -111,65 +131,33 @@ function ensureSecurityAndDefaults(data) {
     dirty = true;
   }
 
-  const defSeo = getDefaultSeoConfig();
-  if (!data.seo || typeof data.seo !== 'object' || Array.isArray(data.seo)) {
-    data.seo = defSeo;
+  if (!data.seo || typeof data.seo !== 'object') {
+    data.seo = getDefaultSeoConfig();
     dirty = true;
   } else {
-    for (const [k, v] of Object.entries(defSeo)) {
+    const defSeo = getDefaultSeoConfig();
+    for (const k of Object.keys(defSeo)) {
       if (!(k in data.seo)) {
-        data.seo[k] = v;
+        data.seo[k] = defSeo[k];
         dirty = true;
       }
     }
   }
 
-  const defAn = getDefaultAnalyticsConfig();
-  if (!data.analytics || typeof data.analytics !== 'object' || Array.isArray(data.analytics)) {
-    data.analytics = defAn;
+  if (!data.analytics || typeof data.analytics !== 'object') {
+    data.analytics = getDefaultAnalyticsConfig();
     dirty = true;
   } else {
-    for (const [k, v] of Object.entries(defAn)) {
+    const defAn = getDefaultAnalyticsConfig();
+    for (const k of Object.keys(defAn)) {
       if (!(k in data.analytics)) {
-        data.analytics[k] = v;
+        data.analytics[k] = defAn[k];
         dirty = true;
       }
     }
   }
 
-  applyEnvOverrides(data);
-  return { data, dirty };
-}
-
-function applyEnvOverrides(data) {
-  if (!data || !data.settings) return;
-  const s = data.settings;
-  if (process.env.ADMIN_USERNAME) {
-    s.adminUsername = String(process.env.ADMIN_USERNAME).trim();
-  }
-  if (process.env.ADMIN_PASSWORD_HASH && process.env.ADMIN_PASSWORD_HASH.startsWith('scrypt$')) {
-    s.adminPasswordHash = process.env.ADMIN_PASSWORD_HASH.trim();
-    s.mustChangeDefaultPassword = false;
-  } else if (process.env.ADMIN_PASSWORD) {
-    s.adminPasswordHash = hashPassword(process.env.ADMIN_PASSWORD);
-    s.mustChangeDefaultPassword = process.env.ADMIN_PASSWORD === '1234';
-  }
-
-  const waEnvMap = {
-    waProvider: 'WA_PROVIDER',
-    waTargetNumber: 'WA_TARGET_NUMBER',
-    waCallmebotKey: 'WA_CALLMEBOT_KEY',
-    waMetaPhoneId: 'WA_META_PHONE_ID',
-    waMetaToken: 'WA_META_TOKEN',
-    waUltramsgInstance: 'WA_ULTRAMSG_INSTANCE',
-    waUltramsgToken: 'WA_ULTRAMSG_TOKEN',
-    waWebhookUrl: 'WA_WEBHOOK_URL'
-  };
-  for (const [key, envName] of Object.entries(waEnvMap)) {
-    if (process.env[envName]) {
-      s[key] = String(process.env[envName]).trim();
-    }
-  }
+  return dirty;
 }
 
 function getKvConfig() {
@@ -181,186 +169,148 @@ function getKvConfig() {
   return null;
 }
 
-function getStorageMode() {
-  return getKvConfig() ? 'kv' : 'ephemeral';
-}
-
 async function kvGet(key) {
   const kv = getKvConfig();
   if (!kv) return null;
-  const res = await fetch(`${kv.url}/get/${encodeURIComponent(key)}`, {
-    headers: { Authorization: `Bearer ${kv.token}` },
-    cache: 'no-store'
-  });
-  if (!res.ok) return null;
-  const json = await res.json();
-  if (!json || json.result == null) return null;
-  if (typeof json.result === 'string') {
-    try {
-      return JSON.parse(json.result);
-    } catch (_) {
-      return null;
-    }
+  try {
+    const res = await fetch(`${kv.url}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${kv.token}` }
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json || json.result == null) return null;
+    return typeof json.result === 'string' ? JSON.parse(json.result) : json.result;
+  } catch (_) {
+    return null;
   }
-  return json.result;
 }
 
 async function kvSet(key, value) {
   const kv = getKvConfig();
   if (!kv) return false;
-  const res = await fetch(`${kv.url}/set/${encodeURIComponent(key)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${kv.token}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(JSON.stringify(value))
-  });
-  if (!res.ok) return false;
-  const json = await res.json().catch(() => null);
-  return Boolean(json && (json.result === 'OK' || json.result === true));
+  try {
+    const res = await fetch(`${kv.url}/set/${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${kv.token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(value)
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
 }
 
-function readBundledSiteData() {
+async function syncToGitHubIfConfigured(data) {
+  const token = process.env.GITHUB_TOKEN || '';
+  const repo = process.env.GITHUB_REPO || '';
+  const branch = process.env.GITHUB_BRANCH || 'main';
+  if (!token || !repo) return false;
+
   try {
-    const data = require('../_data/site-data.json');
-    return JSON.parse(JSON.stringify(data));
-  } catch (_) {
-    try {
-      const raw = fs.readFileSync(BUNDLED_DATA_FILE, 'utf8');
-      return JSON.parse(raw);
-    } catch (__) {
-      return {};
+    const apiBase = `https://api.github.com/repos/${repo}/contents/data/site-data.json`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'Tax-And-Tech-Legal-CMS'
+    };
+    let sha = undefined;
+    const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
     }
+    const contentB64 = Buffer.from(JSON.stringify(data, null, 2), 'utf8').toString('base64');
+    const putRes = await fetch(apiBase, {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+      body: JSON.stringify({
+        message: 'chore(cms): update site-data.json from /tech admin panel',
+        content: contentB64,
+        branch,
+        sha
+      })
+    });
+    return putRes.ok;
+  } catch (_) {
+    return false;
   }
 }
 
 async function readSiteData() {
-  const kv = getKvConfig();
-  let rawObj = null;
+  // 1. Try Upstash / Vercel KV first
+  const fromKv = await kvGet('ttd:site_data');
+  if (fromKv && typeof fromKv === 'object') {
+    ensureSecurityAndDefaults(fromKv);
+    memorySiteCache = fromKv;
+    try { fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(fromKv, null, 2), 'utf8'); } catch (_) {}
+    return JSON.parse(JSON.stringify(fromKv));
+  }
 
-  if (kv) {
+  // 2. Try warm /tmp file on Vercel
+  if (fs.existsSync(TMP_DATA_FILE)) {
     try {
-      rawObj = await kvGet(KV_DATA_KEY);
-    } catch (_) {
-      rawObj = null;
+      const parsed = JSON.parse(fs.readFileSync(TMP_DATA_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        ensureSecurityAndDefaults(parsed);
+        memorySiteCache = parsed;
+        return JSON.parse(JSON.stringify(parsed));
+      }
+    } catch (_) {}
+  }
+
+  // 3. Try warm container memory cache
+  if (memorySiteCache) {
+    return JSON.parse(JSON.stringify(memorySiteCache));
+  }
+
+  // 4. Fallback to bundled api/_data/site-data.json
+  let seed = {};
+  try {
+    seed = JSON.parse(JSON.stringify(require('../_data/site-data.json')));
+  } catch (_) {
+    const seedPath = fs.existsSync(BUNDLED_DATA_FILE) ? BUNDLED_DATA_FILE : LEGACY_DATA_FILE;
+    if (fs.existsSync(seedPath)) {
+      try {
+        seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+      } catch (__) {
+        seed = {};
+      }
     }
   }
-
-  if (!rawObj && fs.existsSync(TMP_DATA_FILE)) {
-    try {
-      rawObj = JSON.parse(fs.readFileSync(TMP_DATA_FILE, 'utf8'));
-    } catch (_) {
-      rawObj = null;
-    }
-  }
-
-  if (!rawObj) {
-    rawObj = readBundledSiteData();
-  }
-
-  const { data, dirty } = ensureSecurityAndDefaults(rawObj);
-  if (dirty && kv) {
-    await writeSiteData(data).catch(() => {});
-  }
-  return data;
+  ensureSecurityAndDefaults(seed);
+  memorySiteCache = seed;
+  try { fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(seed, null, 2), 'utf8'); } catch (_) {}
+  return JSON.parse(JSON.stringify(seed));
 }
 
 async function writeSiteData(data) {
-  const clean = JSON.parse(JSON.stringify(data || {}));
-  if (clean.settings && typeof clean.settings === 'object') {
-    delete clean.settings.adminPassword;
-    delete clean.settings._waSecretsConfigured;
+  if (!data || typeof data !== 'object') return false;
+  if (data.settings && typeof data.settings === 'object') {
+    delete data.settings.adminPassword;
+    delete data.settings._waSecretsConfigured;
   }
+  const clone = JSON.parse(JSON.stringify(data));
+  memorySiteCache = clone;
 
-  const kv = getKvConfig();
-  if (kv) {
-    const ok = await kvSet(KV_DATA_KEY, clean);
-    if (!ok) return false;
-  }
-
+  let savedTmp = false;
   try {
-    fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(clean, null, 2), 'utf8');
-  } catch (_) {
-    if (!kv) return false;
-  }
-  return true;
-}
-
-async function listBackups() {
-  const kv = getKvConfig();
-  let list = null;
-  if (kv) {
-    try {
-      list = await kvGet(KV_BACKUPS_KEY);
-    } catch (_) {
-      list = null;
-    }
-  }
-  if (!Array.isArray(list) && fs.existsSync(TMP_BACKUPS_FILE)) {
-    try {
-      list = JSON.parse(fs.readFileSync(TMP_BACKUPS_FILE, 'utf8'));
-    } catch (_) {
-      list = [];
-    }
-  }
-  if (!Array.isArray(list)) return [];
-  return list.slice(0, 20).map(({ filename, type, size, createdAt }) => ({
-    filename,
-    type: type || 'data_only',
-    size: size || 0,
-    createdAt
-  }));
-}
-
-async function saveDataBackupSnapshot(data) {
-  const clean = JSON.parse(JSON.stringify(data || {}));
-  const jsonStr = JSON.stringify(clean);
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, '').replace('T', '-');
-  const entry = {
-    filename: `site-data-${stamp}.json`,
-    type: 'data_only',
-    size: Buffer.byteLength(jsonStr, 'utf8'),
-    createdAt: new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC',
-    payload: clean
-  };
-
-  let existing = [];
-  const kv = getKvConfig();
-  if (kv) {
-    const prev = await kvGet(KV_BACKUPS_KEY).catch(() => null);
-    if (Array.isArray(prev)) existing = prev;
-  } else if (fs.existsSync(TMP_BACKUPS_FILE)) {
-    try {
-      const prev = JSON.parse(fs.readFileSync(TMP_BACKUPS_FILE, 'utf8'));
-      if (Array.isArray(prev)) existing = prev;
-    } catch (_) {}
-  }
-
-  const next = [entry, ...existing].slice(0, 10);
-  if (kv) {
-    await kvSet(KV_BACKUPS_KEY, next).catch(() => {});
-  }
-  try {
-    fs.writeFileSync(TMP_BACKUPS_FILE, JSON.stringify(next), 'utf8');
+    fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(clone, null, 2), 'utf8');
+    savedTmp = true;
   } catch (_) {}
-  return entry.filename;
-}
 
-async function restoreDataBackupSnapshot(filename) {
-  let existing = [];
-  const kv = getKvConfig();
-  if (kv) {
-    const prev = await kvGet(KV_BACKUPS_KEY).catch(() => null);
-    if (Array.isArray(prev)) existing = prev;
-  } else if (fs.existsSync(TMP_BACKUPS_FILE)) {
-    try {
-      const prev = JSON.parse(fs.readFileSync(TMP_BACKUPS_FILE, 'utf8'));
-      if (Array.isArray(prev)) existing = prev;
-    } catch (_) {}
-  }
-  const found = existing.find((b) => b && b.filename === filename && b.payload);
-  return found ? found.payload : null;
+  // Also write to local data/site-data.json if writable (e.g. local Node or VPS)
+  try {
+    fs.writeFileSync(BUNDLED_DATA_FILE, JSON.stringify(clone, null, 2), 'utf8');
+    savedTmp = true;
+  } catch (_) {}
+
+  const savedKv = await kvSet('ttd:site_data', clone);
+  await syncToGitHubIfConfigured(clone);
+
+  return savedTmp || savedKv;
 }
 
 function sanitizePublicData(data) {
@@ -368,21 +318,12 @@ function sanitizePublicData(data) {
   delete copy.inquiries;
   if (copy.settings && typeof copy.settings === 'object') {
     const privateKeys = [
-      'adminUsername',
-      'adminPassword',
-      'adminPasswordHash',
-      'mustChangeDefaultPassword',
-      '_waSecretsConfigured',
-      'waCallmebotKey',
-      'waMetaPhoneId',
-      'waMetaToken',
-      'waUltramsgInstance',
-      'waUltramsgToken',
-      'waWebhookUrl'
+      'adminUsername', 'adminPassword', 'adminPasswordHash',
+      'mustChangeDefaultPassword', 'sessionVersion', '_waSecretsConfigured',
+      'waCallmebotKey', 'waMetaPhoneId', 'waMetaToken',
+      'waUltramsgInstance', 'waUltramsgToken', 'waWebhookUrl'
     ];
-    for (const pk of privateKeys) {
-      delete copy.settings[pk];
-    }
+    for (const pk of privateKeys) delete copy.settings[pk];
   }
   return copy;
 }
@@ -404,318 +345,239 @@ function maskSecrets(data) {
   return copy;
 }
 
-function getSessionSecret(data) {
-  const envSecret = process.env.ADMIN_SESSION_SECRET || '';
-  const pwHash = (data && data.settings && data.settings.adminPasswordHash) || '';
-  const proj = process.env.VERCEL_PROJECT_ID || 'ttd-legal-vercel';
-  return crypto
-    .createHash('sha256')
-    .update(`${envSecret}|${pwHash}|${proj}`)
-    .digest();
+function getSigningSecret(data) {
+  const envSecret = process.env.ADMIN_JWT_SECRET || process.env.SESSION_SECRET || '';
+  const hashBasis = (data && data.settings && data.settings.adminPasswordHash) ? data.settings.adminPasswordHash : 'ttd-default-seed';
+  return crypto.createHash('sha256').update(`ttd-hmac-v1|${envSecret}|${hashBasis}`).digest('hex');
 }
 
-function sha256Hex(val) {
-  return crypto.createHash('sha256').update(String(val || '')).digest('hex');
-}
-
-function createAdminSession(username, userAgent, data) {
+function createAdminSession(username, data) {
   const now = Math.floor(Date.now() / 1000);
-  const payload = {
-    u: String(username || 'admin'),
-    ua: sha256Hex(userAgent || ''),
-    iat: now,
-    exp: now + SESSION_TTL_SECONDS
+  const ver = (data && data.settings && typeof data.settings.sessionVersion === 'number') ? data.settings.sessionVersion : 1;
+  const payloadObj = {
+    u: username,
+    v: ver,
+    exp: now + 43200,
+    jti: crypto.randomBytes(12).toString('hex')
   };
-  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
-  const sig = crypto.createHmac('sha256', getSessionSecret(data)).update(encoded).digest('base64url');
-  return `${encoded}.${sig}`;
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSigningSecret(data)).update(payloadB64).digest('hex');
+  return `ttd1.${payloadB64}.${sig}`;
 }
 
-function verifyAdminToken(token, userAgent, data) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return false;
+function verifyAdminToken(token, data) {
+  if (!token || typeof token !== 'string' || !token.startsWith('ttd1.')) return false;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
-  const [encoded, sig] = parts;
-  if (!encoded || !sig) return false;
+  if (parts.length !== 3) return false;
+  const [, payloadB64, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', getSigningSecret(data)).update(payloadB64).digest('hex');
+  if (!safeEqualStrings(sig, expectedSig)) return false;
 
-  const expectedSig = crypto.createHmac('sha256', getSessionSecret(data)).update(encoded).digest('base64url');
-  const sigBuf = Buffer.from(sig, 'utf8');
-  const expBuf = Buffer.from(expectedSig, 'utf8');
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return false;
-  }
-
-  let payload;
   try {
-    payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    const now = Math.floor(Date.now() / 1000);
+    if (!payload.exp || Number(payload.exp) <= now) return false;
+    const expectedVer = (data && data.settings && typeof data.settings.sessionVersion === 'number') ? data.settings.sessionVersion : 1;
+    if (Number(payload.v) !== expectedVer) return false;
+    return true;
   } catch (_) {
     return false;
   }
+}
 
-  const now = Math.floor(Date.now() / 1000);
-  if (!payload || typeof payload.exp !== 'number' || payload.exp <= now) {
-    return false;
-  }
-
-  const expectedUser = (data && data.settings && data.settings.adminUsername) || 'admin';
-  if (payload.u !== expectedUser) return false;
-
-  const uaHash = sha256Hex(userAgent || '');
-  if (payload.ua && payload.ua !== uaHash) return false;
-
-  return true;
+function getAdminTokenFromRequest(req, body = null) {
+  const h = req.headers || {};
+  if (h['x-admin-auth']) return String(h['x-admin-auth']).trim();
+  if (body && typeof body === 'object' && body._authToken) return String(body._authToken).trim();
+  if (req.query && req.query.token) return String(req.query.token).trim();
+  return '';
 }
 
 function getClientIp(req) {
-  const cfIp = req.headers['cf-connecting-ip'];
-  if (typeof cfIp === 'string' && net.isIP(cfIp.trim())) return cfIp.trim();
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.trim()) {
-    const first = xff.split(',')[0].trim();
-    if (net.isIP(first)) return first;
+  const h = req.headers || {};
+  if (h['x-forwarded-for']) {
+    return String(h['x-forwarded-for']).split(',')[0].trim();
   }
+  if (h['x-real-ip']) return String(h['x-real-ip']).trim();
   return (req.socket && req.socket.remoteAddress) || '0.0.0.0';
+}
+
+function readRateLimits() {
+  try {
+    if (fs.existsSync(TMP_RATE_LIMIT_FILE)) {
+      return JSON.parse(fs.readFileSync(TMP_RATE_LIMIT_FILE, 'utf8')) || {};
+    }
+  } catch (_) {}
+  return {};
+}
+
+function writeRateLimits(store) {
+  try {
+    fs.writeFileSync(TMP_RATE_LIMIT_FILE, JSON.stringify(store), 'utf8');
+  } catch (_) {}
 }
 
 function checkRateLimit(req, bucket, identifier = '', maxAttempts = 5, lockoutSeconds = 900) {
   const now = Math.floor(Date.now() / 1000);
   const ip = getClientIp(req);
-  const keys = [`${bucket}:ip:${sha256Hex(ip)}`];
+  const ipKey = `${bucket}:ip:${crypto.createHash('sha256').update(ip).digest('hex')}`;
+  const keys = [ipKey];
   if (identifier) {
-    keys.push(`${bucket}:id:${sha256Hex(`${ip}|${String(identifier).trim().toLowerCase()}`)}`);
+    keys.push(`${bucket}:id:${crypto.createHash('sha256').update(`${ip}|${identifier.toLowerCase().trim()}`).digest('hex')}`);
   }
-
-  for (const [k, entry] of memoryRateLimits.entries()) {
-    if ((entry.lockedUntil || 0) <= now && now - (entry.lastAttempt || 0) > lockoutSeconds) {
-      memoryRateLimits.delete(k);
-    }
-  }
-
+  const store = readRateLimits();
   let maxRetry = 0;
   for (const k of keys) {
-    const entry = memoryRateLimits.get(k);
-    if (entry && entry.lockedUntil > now) {
-      maxRetry = Math.max(maxRetry, entry.lockedUntil - now);
+    if (store[k] && Number(store[k].lockedUntil) > now) {
+      maxRetry = Math.max(maxRetry, Number(store[k].lockedUntil) - now);
     }
   }
-
-  if (maxRetry > 0) {
-    return { allowed: false, retryAfter: maxRetry, remainingAttempts: 0 };
-  }
-
-  const idKey = keys[keys.length - 1];
-  const attempts = (memoryRateLimits.get(idKey) && memoryRateLimits.get(idKey).attempts) || 0;
+  if (maxRetry > 0) return { allowed: false, retryAfter: maxRetry, remainingAttempts: 0 };
+  const lastKey = keys[keys.length - 1];
+  const attempts = (store[lastKey] && Number(store[lastKey].attempts)) || 0;
   return { allowed: true, retryAfter: 0, remainingAttempts: Math.max(0, maxAttempts - attempts) };
 }
 
 function recordRateLimitAttempt(req, bucket, identifier = '', maxAttempts = 5, lockoutSeconds = 900) {
   const now = Math.floor(Date.now() / 1000);
   const ip = getClientIp(req);
-  const keys = [`${bucket}:ip:${sha256Hex(ip)}`];
+  const keys = [`${bucket}:ip:${crypto.createHash('sha256').update(ip).digest('hex')}`];
   if (identifier) {
-    keys.push(`${bucket}:id:${sha256Hex(`${ip}|${String(identifier).trim().toLowerCase()}`)}`);
+    keys.push(`${bucket}:id:${crypto.createHash('sha256').update(`${ip}|${identifier.toLowerCase().trim()}`).digest('hex')}`);
   }
-
+  const store = readRateLimits();
   let remaining = maxAttempts;
   keys.forEach((k, idx) => {
-    const limit = idx === 0 && keys.length > 1 ? maxAttempts * 2 : maxAttempts;
-    const prev = memoryRateLimits.get(k);
-    const attempts = (prev ? prev.attempts : 0) + 1;
-    const lockedUntil = attempts >= limit ? now + lockoutSeconds : 0;
-    memoryRateLimits.set(k, { attempts, lastAttempt: now, lockedUntil });
-    if (idx === keys.length - 1) {
-      remaining = Math.max(0, limit - attempts);
-    }
+    const limit = (idx === 0 && keys.length > 1) ? maxAttempts * 2 : maxAttempts;
+    const attempts = ((store[k] && Number(store[k].attempts)) || 0) + 1;
+    store[k] = {
+      attempts,
+      lastAttempt: now,
+      lockedUntil: attempts >= limit ? now + lockoutSeconds : 0
+    };
+    if (idx === keys.length - 1) remaining = Math.max(0, limit - attempts);
   });
+  writeRateLimits(store);
   return remaining;
 }
 
 function clearRateLimit(req, bucket, identifier = '') {
   const ip = getClientIp(req);
-  memoryRateLimits.delete(`${bucket}:ip:${sha256Hex(ip)}`);
+  const keys = [`${bucket}:ip:${crypto.createHash('sha256').update(ip).digest('hex')}`];
   if (identifier) {
-    memoryRateLimits.delete(`${bucket}:id:${sha256Hex(`${ip}|${String(identifier).trim().toLowerCase()}`)}`);
+    keys.push(`${bucket}:id:${crypto.createHash('sha256').update(`${ip}|${identifier.toLowerCase().trim()}`).digest('hex')}`);
   }
+  const store = readRateLimits();
+  for (const k of keys) delete store[k];
+  writeRateLimits(store);
 }
 
-function isPrivateOrReservedIp(ip) {
-  if (!net.isIP(ip)) return true;
-  if (ip === '127.0.0.1' || ip === '::1' || ip === '0.0.0.0') return true;
-  if (net.isIPv4(ip)) {
-    const parts = ip.split('.').map(Number);
-    if (parts[0] === 10) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
-    return false;
+function verifyAdminPasswordAgainstStore(plainPassword, data) {
+  if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length > 0) {
+    if (safeEqualStrings(plainPassword, process.env.ADMIN_PASSWORD)) return true;
   }
-  const lower = ip.toLowerCase();
-  if (lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80')) return true;
-  return false;
+  const storedHash = (data && data.settings && data.settings.adminPasswordHash) || '';
+  return verifyPasswordScrypt(plainPassword, storedHash);
 }
 
-async function isSafeExternalUrl(rawUrl) {
-  let parsed;
-  try {
-    parsed = new URL(rawUrl);
-  } catch (_) {
-    return false;
-  }
-  const scheme = parsed.protocol.toLowerCase();
-  if (scheme !== 'https:' && scheme !== 'http:') return false;
-  const host = parsed.hostname.toLowerCase();
-  if (!host || host === 'localhost' || host.endsWith('.local')) return false;
-  if (net.isIP(host)) return !isPrivateOrReservedIp(host);
-  try {
-    const looked = await dns.promises.lookup(host);
-    if (looked && looked.address && isPrivateOrReservedIp(looked.address)) {
-      return false;
-    }
-  } catch (_) {
-    return false;
-  }
-  return true;
-}
-
-async function httpRequestHelper(url, method = 'GET', headers = {}, body = undefined) {
-  if (!(await isSafeExternalUrl(url))) {
-    return { ok: false, status: 400, body: '', error: 'Blocked unsafe external URL' };
-  }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: method === 'POST' ? body : undefined,
-      signal: controller.signal
-    });
-    const text = await res.text();
-    return {
-      ok: res.status >= 200 && res.status < 300,
-      status: res.status,
-      body: text,
-      error: res.ok ? '' : `HTTP ${res.status}`
-    };
-  } catch (err) {
-    return { ok: false, status: 0, body: '', error: err && err.message ? err.message : 'HTTP request failed' };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function buildWhatsappMessageText(settings, inq) {
-  const siteName = (settings && settings.siteName) || 'Tax & Tech Legal';
-  const fee = (settings && settings.consultationFee) || 'BDT 1,000';
-  const typeLabel = inq && inq.type === 'consultation' ? 'নতুন আইনি পরামর্শ বুকিং' : 'নতুন ওয়েবসাইট মেসেজ';
-
+function buildWhatsAppMessageText(settings, inq) {
+  const siteName = settings.siteName || 'Tax & Tech Legal';
+  const fee = settings.consultationFee || 'BDT 1,000';
+  const typeLabel = inq.type === 'consultation' ? 'নতুন আইনি পরামর্শ বুকিং' : 'নতুন ওয়েবসাইট মেসেজ';
   const lines = [
     `🔔 *${siteName} — ${typeLabel}*`,
     `পরামর্শ ফি: ${fee}`,
     '------------------------',
-    `👤 নাম: ${(inq && inq.name) || ''}`,
-    `📞 মোবাইল: ${(inq && inq.phone) || ''}`
+    `👤 নাম: ${inq.name || ''}`,
+    `📞 মোবাইল: ${inq.phone || ''}`
   ];
-  if (inq && inq.email) lines.push(`📧 ইমেইল: ${inq.email}`);
-  if (inq && inq.service) lines.push(`⚖️ বিষয়/সার্ভিস: ${inq.service}`);
-  if (inq && inq.preferredDate) lines.push(`📅 পছন্দের তারিখ: ${inq.preferredDate}`);
-  if (inq && inq.subject) lines.push(`📌 সাবজেক্ট: ${inq.subject}`);
-  if (inq && inq.message) lines.push(`📝 বিস্তারিত:\n${inq.message}`);
+  if (inq.email) lines.push(`📧 ইমেইল: ${inq.email}`);
+  if (inq.service) lines.push(`⚖️ বিষয়/সার্ভিস: ${inq.service}`);
+  if (inq.preferredDate) lines.push(`📅 পছন্দের তারিখ: ${inq.preferredDate}`);
+  if (inq.subject) lines.push(`📌 সাবজেক্ট: ${inq.subject}`);
+  if (inq.message) lines.push(`📝 বিস্তারিত:\n${inq.message}`);
   lines.push('------------------------');
-  lines.push(`⏰ সময়: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`);
+  lines.push(`⏰ সময়: ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC`);
   return lines.join('\n');
 }
 
-async function sendSilentWhatsapp(settings, inq) {
-  if (settings && settings.waAutoEnabled === false) {
+async function sendSilentWhatsApp(settings, inq) {
+  if (settings.waAutoEnabled === false) {
     return { status: 'disabled', detail: 'Auto-WhatsApp is disabled in settings.' };
   }
+  const provider = String(settings.waProvider || 'callmebot').toLowerCase().trim();
+  const rawPhone = String(settings.waTargetNumber || settings.whatsappNumber || '01776754726');
+  let digits = rawPhone.replace(/[^0-9]/g, '');
+  if (!digits.startsWith('88')) digits = '88' + digits;
+  const text = buildWhatsAppMessageText(settings, inq);
 
-  const provider = String((settings && settings.waProvider) || 'callmebot').trim().toLowerCase();
-  const rawPhone = (settings && (settings.waTargetNumber || settings.whatsappNumber)) || '01776754726';
-  let digits = String(rawPhone).replace(/[^0-9]/g, '');
-  if (!digits.startsWith('88')) {
-    digits = '88' + digits;
-  }
-
-  const text = buildWhatsappMessageText(settings, inq);
-
-  if (provider === 'callmebot') {
-    const apiKey = String((settings && settings.waCallmebotKey) || '').trim();
-    if (!apiKey) {
-      return { status: 'not_configured', detail: 'CallMeBot API Key not configured in /tech -> Settings.' };
+  try {
+    if (provider === 'callmebot') {
+      const apiKey = String(settings.waCallmebotKey || '').trim();
+      if (!apiKey) return { status: 'not_configured', detail: 'CallMeBot API Key not configured in /tech -> Settings.' };
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(digits)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url);
+      return {
+        status: res.ok ? 'sent' : 'failed',
+        provider: 'callmebot',
+        detail: res.ok ? 'Delivered via CallMeBot WhatsApp API' : `CallMeBot error (HTTP ${res.status})`
+      };
     }
-    const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(digits)}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apiKey)}`;
-    const res = await httpRequestHelper(url, 'GET');
-    return {
-      status: res.ok ? 'sent' : 'failed',
-      provider: 'callmebot',
-      detail: res.ok ? 'Delivered via CallMeBot WhatsApp API' : `CallMeBot error: ${res.error}`
-    };
-  }
 
-  if (provider === 'meta') {
-    const phoneId = String((settings && settings.waMetaPhoneId) || '').trim();
-    const token = String((settings && settings.waMetaToken) || '').trim();
-    if (!phoneId || !token) {
-      return { status: 'not_configured', detail: 'Meta Phone Number ID or Access Token missing.' };
+    if (provider === 'meta') {
+      const phoneId = String(settings.waMetaPhoneId || '').trim();
+      const token = String(settings.waMetaToken || '').trim();
+      if (!phoneId || !token) return { status: 'not_configured', detail: 'Meta Phone Number ID or Access Token missing.' };
+      const res = await fetch(`https://graph.facebook.com/v20.0/${encodeURIComponent(phoneId)}/messages`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: digits,
+          type: 'text',
+          text: { body: text }
+        })
+      });
+      return {
+        status: res.ok ? 'sent' : 'failed',
+        provider: 'meta',
+        detail: res.ok ? 'Delivered via Meta WhatsApp Cloud API' : `Meta API error (HTTP ${res.status})`
+      };
     }
-    const url = `https://graph.facebook.com/v20.0/${encodeURIComponent(phoneId)}/messages`;
-    const payload = JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: digits,
-      type: 'text',
-      text: { body: text }
-    });
-    const res = await httpRequestHelper(url, 'POST', {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    }, payload);
-    return {
-      status: res.ok ? 'sent' : 'failed',
-      provider: 'meta',
-      detail: res.ok ? 'Delivered via Meta WhatsApp Cloud API' : `Meta API error (HTTP ${res.status})`
-    };
-  }
 
-  if (provider === 'ultramsg') {
-    const instance = String((settings && settings.waUltramsgInstance) || '').trim();
-    const token = String((settings && settings.waUltramsgToken) || '').trim();
-    if (!instance || !token) {
-      return { status: 'not_configured', detail: 'UltraMsg Instance ID or Token missing.' };
+    if (provider === 'ultramsg') {
+      const instance = String(settings.waUltramsgInstance || '').trim();
+      const token = String(settings.waUltramsgToken || '').trim();
+      if (!instance || !token) return { status: 'not_configured', detail: 'UltraMsg Instance ID or Token missing.' };
+      const bodyParams = new URLSearchParams({ token, to: '+' + digits, body: text });
+      const res = await fetch(`https://api.ultramsg.com/${encodeURIComponent(instance)}/messages/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: bodyParams.toString()
+      });
+      return {
+        status: res.ok ? 'sent' : 'failed',
+        provider: 'ultramsg',
+        detail: res.ok ? 'Delivered via UltraMsg WhatsApp API' : `UltraMsg error (HTTP ${res.status})`
+      };
     }
-    const url = `https://api.ultramsg.com/${encodeURIComponent(instance)}/messages/chat`;
-    const postBody = new URLSearchParams({
-      token,
-      to: `+${digits}`,
-      body: text
-    }).toString();
-    const res = await httpRequestHelper(url, 'POST', {
-      'Content-Type': 'application/x-www-form-urlencoded'
-    }, postBody);
-    return {
-      status: res.ok ? 'sent' : 'failed',
-      provider: 'ultramsg',
-      detail: res.ok ? 'Delivered via UltraMsg WhatsApp API' : `UltraMsg error (HTTP ${res.status})`
-    };
-  }
 
-  if (provider === 'webhook') {
-    const webhook = String((settings && settings.waWebhookUrl) || '').trim();
-    if (!webhook) {
-      return { status: 'not_configured', detail: 'Custom Webhook URL missing.' };
+    if (provider === 'webhook') {
+      const webhook = String(settings.waWebhookUrl || '').trim();
+      if (!webhook || !/^https?:\/\//i.test(webhook)) return { status: 'not_configured', detail: 'Custom Webhook URL missing.' };
+      const res = await fetch(webhook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: digits, message: text, inquiry: inq })
+      });
+      return {
+        status: res.ok ? 'sent' : 'failed',
+        provider: 'webhook',
+        detail: res.ok ? 'Delivered to Custom WhatsApp Webhook' : `Webhook error (HTTP ${res.status})`
+      };
     }
-    const payload = JSON.stringify({ phone: digits, message: text, inquiry: inq });
-    const res = await httpRequestHelper(webhook, 'POST', {
-      'Content-Type': 'application/json'
-    }, payload);
-    return {
-      status: res.ok ? 'sent' : 'failed',
-      provider: 'webhook',
-      detail: res.ok ? 'Delivered to Custom WhatsApp Webhook' : `Webhook error (HTTP ${res.status})`
-    };
+  } catch (err) {
+    return { status: 'failed', detail: err && err.message ? err.message : 'WhatsApp network error' };
   }
 
   return { status: 'not_configured', detail: 'Unknown WhatsApp provider' };
@@ -725,78 +587,42 @@ function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
   res.end(JSON.stringify(payload));
 }
 
-async function readRawBody(req, maxBytes = 5 * 1024 * 1024) {
-  if (Buffer.isBuffer(req.body)) return req.body;
-  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let total = 0;
-    req.on('data', (chunk) => {
-      total += chunk.length;
-      if (total > maxBytes) {
-        reject(new Error('Payload too large'));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
+async function parseJsonBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk) => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(JSON.parse(raw || '{}')); } catch (_) { resolve({}); }
     });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('error', () => resolve({}));
   });
 }
 
-async function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
-    return req.body;
-  }
-  const buf = await readRawBody(req);
-  const raw = buf.toString('utf8').trim();
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch (_) {
-    return null;
-  }
-}
-
-function getAdminTokenFromRequest(req, body = null) {
-  const headerToken = req.headers['x-admin-auth'];
-  if (typeof headerToken === 'string' && headerToken.trim()) {
-    return headerToken.trim();
-  }
-  if (body && typeof body._authToken === 'string' && body._authToken.trim()) {
-    return body._authToken.trim();
-  }
-  return '';
-}
-
 module.exports = {
+  BUNDLED_DATA_FILE,
   getDefaultSeoConfig,
   getDefaultAnalyticsConfig,
-  hashPassword,
-  verifyPassword,
+  hashPasswordScrypt,
+  verifyPasswordScrypt,
+  safeEqualStrings,
   ensureSecurityAndDefaults,
-  getStorageMode,
   readSiteData,
   writeSiteData,
-  listBackups,
-  saveDataBackupSnapshot,
-  restoreDataBackupSnapshot,
   sanitizePublicData,
   maskSecrets,
   createAdminSession,
   verifyAdminToken,
+  getAdminTokenFromRequest,
   checkRateLimit,
   recordRateLimitAttempt,
   clearRateLimit,
-  sendSilentWhatsapp,
+  verifyAdminPasswordAgainstStore,
+  sendSilentWhatsApp,
   sendJson,
-  readRawBody,
-  readJsonBody,
-  getAdminTokenFromRequest
+  parseJsonBody,
+  getKvConfig
 };

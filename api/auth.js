@@ -1,65 +1,55 @@
-const crypto = require('crypto');
 const {
   readSiteData,
   writeSiteData,
-  hashPassword,
-  verifyPassword,
+  hashPasswordScrypt,
+  safeEqualStrings,
   createAdminSession,
   verifyAdminToken,
+  getAdminTokenFromRequest,
   checkRateLimit,
   recordRateLimitAttempt,
   clearRateLimit,
+  verifyAdminPasswordAgainstStore,
   sendJson,
-  readJsonBody,
-  getAdminTokenFromRequest
+  parseJsonBody,
+  getKvConfig
 } = require('./_lib/store');
-
-function timingSafeStringEqual(a, b) {
-  const bufA = Buffer.from(String(a || ''), 'utf8');
-  const bufB = Buffer.from(String(b || ''), 'utf8');
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  let body;
-  try {
-    body = await readJsonBody(req);
-  } catch (_) {
-    return sendJson(res, 400, { error: 'Invalid request payload' });
-  }
-  if (!body || typeof body !== 'object') {
-    body = {};
-  }
-
+  const body = await parseJsonBody(req);
   const action = String(body.action || 'login').trim();
-  const ua = req.headers['user-agent'] || '';
   const data = await readSiteData();
 
   if (action === 'logout') {
+    const token = getAdminTokenFromRequest(req, body);
+    if (token && verifyAdminToken(token, data)) {
+      data.settings.sessionVersion = (Number(data.settings.sessionVersion) || 1) + 1;
+      await writeSiteData(data);
+    }
     return sendJson(res, 200, { success: true });
   }
 
   if (action === 'check') {
     const token = getAdminTokenFromRequest(req, body);
-    if (!verifyAdminToken(token, ua, data)) {
+    if (!verifyAdminToken(token, data)) {
       return sendJson(res, 401, { authenticated: false });
     }
     return sendJson(res, 200, {
       authenticated: true,
-      username: (data.settings && data.settings.adminUsername) || 'admin',
-      mustChangeDefaultPassword: Boolean(data.settings && data.settings.mustChangeDefaultPassword)
+      username: data.settings.adminUsername || 'admin',
+      mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword),
+      persistentKv: Boolean(getKvConfig())
     });
   }
 
   if (action === 'change_credentials') {
     const token = getAdminTokenFromRequest(req, body);
-    if (!verifyAdminToken(token, ua, data)) {
-      return sendJson(res, 401, { error: 'Unauthorized — please login again' });
+    if (!verifyAdminToken(token, data)) {
+      return sendJson(res, 401, { error: 'Unauthorized — session expired, please login again' });
     }
 
     const rl = checkRateLimit(req, 'admin_cred_change', 'admin', 5, 900);
@@ -72,8 +62,7 @@ module.exports = async function handler(req, res) {
     const newUsername = String(body.newUsername || '').trim();
     const newPassword = String(body.newPassword || '');
 
-    const storedHash = (data.settings && data.settings.adminPasswordHash) || '';
-    if (!currentPassword || !storedHash || !verifyPassword(currentPassword, storedHash)) {
+    if (!currentPassword || !verifyAdminPasswordAgainstStore(currentPassword, data)) {
       const rem = recordRateLimitAttempt(req, 'admin_cred_change', 'admin', 5, 900);
       return sendJson(res, 400, { error: `বর্তমান পাসওয়ার্ড সঠিক নয়। (বাকি চেষ্টা: ${rem} বার)` });
     }
@@ -86,36 +75,35 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 400, { error: 'নিরাপত্তার জন্য নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।' });
     }
 
-    if (process.env.ADMIN_USERNAME || process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD_HASH) {
-      return sendJson(res, 400, {
-        error: 'Vercel Environment Variables (ADMIN_USERNAME / ADMIN_PASSWORD) সেট করা আছে — পরিবর্তন করতে Vercel Dashboard -> Environment Variables আপডেট করুন।'
-      });
-    }
-
     clearRateLimit(req, 'admin_cred_change', 'admin');
     clearRateLimit(req, 'admin_login', newUsername);
 
     data.settings.adminUsername = newUsername;
-    data.settings.adminPasswordHash = hashPassword(newPassword);
-    data.settings.mustChangeDefaultPassword = newPassword === '1234';
+    data.settings.adminPasswordHash = hashPasswordScrypt(newPassword);
+    data.settings.mustChangeDefaultPassword = (newPassword === '1234');
+    data.settings.sessionVersion = (Number(data.settings.sessionVersion) || 1) + 1;
     delete data.settings.adminPassword;
 
-    const saved = await writeSiteData(data);
-    if (!saved) {
+    const ok = await writeSiteData(data);
+    if (!ok) {
       return sendJson(res, 500, { error: 'সার্ভারে নতুন ইউজারনেম ও পাসওয়ার্ড সেভ করা যায়নি।' });
     }
 
-    const newToken = createAdminSession(newUsername, ua, data);
+    const newToken = createAdminSession(newUsername, data);
+    const hasPersistentStore = Boolean(getKvConfig() || process.env.GITHUB_TOKEN);
+
     return sendJson(res, 200, {
       success: true,
       token: newToken,
       username: newUsername,
       mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword),
-      message: 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড সফলভাবে আপডেট হয়েছে!'
+      message: hasPersistentStore
+        ? 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড স্থায়ীভাবে আপডেট হয়েছে!'
+        : 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড আপডেট হয়েছে! (স্থায়ী ব্যাকআপের জন্য Download Full Site .zip করে রাখুন)'
     });
   }
 
-  // Login with Brute-Force Protection
+  // Login flow with Brute-Force Protection
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
 
@@ -130,20 +118,18 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const expectedUser = (data.settings && data.settings.adminUsername) || 'admin';
-  const storedHash = (data.settings && data.settings.adminPasswordHash) || '';
-
-  const userMatch = username !== '' && timingSafeStringEqual(expectedUser, username);
-  const passMatch = password !== '' && storedHash !== '' && verifyPassword(password, storedHash);
+  const expectedUser = String(data.settings.adminUsername || 'admin');
+  const userMatch = username.length > 0 && safeEqualStrings(expectedUser, username);
+  const passMatch = password.length > 0 && verifyAdminPasswordAgainstStore(password, data);
 
   if (userMatch && passMatch) {
     clearRateLimit(req, 'admin_login', username);
-    const token = createAdminSession(expectedUser, ua, data);
+    const token = createAdminSession(expectedUser, data);
     return sendJson(res, 200, {
       authenticated: true,
       token,
       username: expectedUser,
-      mustChangeDefaultPassword: Boolean(data.settings && data.settings.mustChangeDefaultPassword)
+      mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword)
     });
   }
 

@@ -64,52 +64,104 @@ window.TTD_ICONS = {
 
 window.TTD_THEMES = {
   'editorial-gold': {
-    name: 'Midnight Navy, Sand & Sage (Minimalist Editorial)',
-    desc: 'Matches your reference hero with distinct minimalist colors per section',
-    heroBg: '#0B1526',
-    brand: '#1B365D',
-    gold: '#C89B4B',
-    goldLight: '#E6C47A',
-    secTrusted: '#F4EFE6',
+    name: 'Oxford Navy, Warm Parchment & Burnished Brass (Signature)',
+    desc: 'Deep authoritative midnight navy with warm linen parchment, sage & slate chamber grading',
+    heroBg: '#091426',
+    heroBgDeep: '#040A14',
+    brand: '#16325B',
+    gold: '#B88735',
+    goldLight: '#E8C574',
+    secTrusted: '#F3ECE0',
+    secTrustedEnd: '#E7DEC9',
+    secBriefing: '#F9F7F2',
+    secBriefingEnd: '#EFECE3',
     secServices: '#FFFFFF',
-    secWhy: '#ECF2EE',
-    secCases: '#EEF3F8',
-    secBlog: '#FAF6EF',
-    secReviews: '#F3F1F7',
-    secCta: '#173442',
-    secFooter: '#ECE7DF'
+    secServicesEnd: '#F3EFE6',
+    secWhy: '#E7EFEA',
+    secWhyEnd: '#DAE6DF',
+    secCases: '#EBF0F7',
+    secCasesEnd: '#DCE4F0',
+    secBlog: '#FAF4E8',
+    secBlogEnd: '#F1E6D2',
+    secReviews: '#F1EFF5',
+    secReviewsEnd: '#E4E0EC',
+    secCta: '#11293E',
+    secFooter: '#081120'
   },
   'emerald-editorial': {
-    name: 'Deep Forest, Ivory & Slate (Minimalist Editorial)',
-    desc: 'Distinguished chambers green accent with distinct calm section tones',
-    heroBg: '#0C211D',
-    brand: '#145343',
-    gold: '#C59646',
-    goldLight: '#E5C277',
-    secTrusted: '#F3F1E8',
+    name: 'Sovereign Forest, Warm Ivory & Antique Gold',
+    desc: 'Distinguished chambers forest green with warm ivory bond paper & sage accents',
+    heroBg: '#0A1F1B',
+    heroBgDeep: '#051210',
+    brand: '#124E3F',
+    gold: '#B98836',
+    goldLight: '#E8C475',
+    secTrusted: '#F2EFE4',
+    secTrustedEnd: '#E6E1CF',
+    secBriefing: '#F7F8F5',
+    secBriefingEnd: '#ECEFE9',
     secServices: '#FFFFFF',
-    secWhy: '#EAF3F0',
-    secCases: '#F1F4F8',
-    secBlog: '#FAF7F0',
-    secReviews: '#EFEFF5',
-    secCta: '#153B34',
-    secFooter: '#E8ECE8'
+    secServicesEnd: '#F1F4EF',
+    secWhy: '#E4EFEA',
+    secWhyEnd: '#D6E6DF',
+    secCases: '#ECF1F5',
+    secCasesEnd: '#DDE6EE',
+    secBlog: '#F9F5EB',
+    secBlogEnd: '#EFE8D6',
+    secReviews: '#EEEFF4',
+    secReviewsEnd: '#E2E4EC',
+    secCta: '#10352D',
+    secFooter: '#071613'
   },
   'burgundy-editorial': {
-    name: 'High Court Claret, Stone & Mist (Minimalist Editorial)',
-    desc: 'Refined litigation burgundy accent with distinct balanced section tones',
-    heroBg: '#1F0F18',
-    brand: '#6D1D36',
-    gold: '#C89747',
-    goldLight: '#E7C378',
-    secTrusted: '#F6EFEA',
+    name: 'Supreme Court Claret, Alabaster & Brass',
+    desc: 'Refined appellate burgundy with warm sandstone, stone-grey & gold accents',
+    heroBg: '#1C0D16',
+    heroBgDeep: '#10060C',
+    brand: '#681A33',
+    gold: '#BD8A38',
+    goldLight: '#EAC678',
+    secTrusted: '#F5ECE6',
+    secTrustedEnd: '#EAE0D7',
+    secBriefing: '#FAF7F5',
+    secBriefingEnd: '#F1ECE8',
     secServices: '#FFFFFF',
-    secWhy: '#F1F4EF',
-    secCases: '#EEF2F7',
-    secBlog: '#FAF6F2',
-    secReviews: '#F5EFF2',
-    secCta: '#3C1B29',
-    secFooter: '#EEE8E5'
+    secServicesEnd: '#F5EFEA',
+    secWhy: '#EDF1EC',
+    secWhyEnd: '#E0E7DF',
+    secCases: '#ECF0F6',
+    secCasesEnd: '#DEE5F0',
+    secBlog: '#FAF4EC',
+    secBlogEnd: '#F0E6D8',
+    secReviews: '#F4EDF1',
+    secReviewsEnd: '#E9DFE5',
+    secCta: '#361524',
+    secFooter: '#14080F'
+  },
+  'royal-sapphire': {
+    name: 'Royal Sapphire, Sandstone & Champagne Gold',
+    desc: 'Crisp high-contrast sapphire blue with warm sandstone & cool marble tones',
+    heroBg: '#0B1730',
+    heroBgDeep: '#050C1B',
+    brand: '#1D438A',
+    gold: '#C08E3A',
+    goldLight: '#EDD084',
+    secTrusted: '#F3EDE3',
+    secTrustedEnd: '#E8DFCF',
+    secBriefing: '#F7F8FB',
+    secBriefingEnd: '#ECEFF6',
+    secServices: '#FFFFFF',
+    secServicesEnd: '#F2F4F9',
+    secWhy: '#E8F0EE',
+    secWhyEnd: '#DAE6E3',
+    secCases: '#EAEFF8',
+    secCasesEnd: '#DBE3F2',
+    secBlog: '#FAF5EB',
+    secBlogEnd: '#F0E7D5',
+    secReviews: '#F0EEF6',
+    secReviewsEnd: '#E3E0EE',
+    secCta: '#132B54',
+    secFooter: '#070F21'
   }
 };
 
@@ -117,15 +169,24 @@ window.applyLegalTheme = function (themeKey) {
   const t = window.TTD_THEMES[themeKey] || window.TTD_THEMES['editorial-gold'];
   const r = document.documentElement.style;
   r.setProperty('--hero-bg', t.heroBg);
+  r.setProperty('--hero-bg-deep', t.heroBgDeep || '#050B16');
   r.setProperty('--brand-primary', t.brand);
   r.setProperty('--accent-gold', t.gold);
   r.setProperty('--accent-gold-light', t.goldLight);
   r.setProperty('--sec-trusted', t.secTrusted);
+  r.setProperty('--sec-trusted-end', t.secTrustedEnd || t.secTrusted);
+  r.setProperty('--sec-briefing', t.secBriefing || '#F9F7F2');
+  r.setProperty('--sec-briefing-end', t.secBriefingEnd || '#EFECE3');
   r.setProperty('--sec-services', t.secServices);
+  r.setProperty('--sec-services-end', t.secServicesEnd || '#F3EFE6');
   r.setProperty('--sec-why', t.secWhy);
+  r.setProperty('--sec-why-end', t.secWhyEnd || t.secWhy);
   r.setProperty('--sec-cases', t.secCases);
+  r.setProperty('--sec-cases-end', t.secCasesEnd || t.secCases);
   r.setProperty('--sec-blog', t.secBlog);
+  r.setProperty('--sec-blog-end', t.secBlogEnd || t.secBlog);
   r.setProperty('--sec-reviews', t.secReviews);
+  r.setProperty('--sec-reviews-end', t.secReviewsEnd || t.secReviews);
   r.setProperty('--sec-cta', t.secCta);
   r.setProperty('--sec-footer', t.secFooter);
 };
@@ -135,8 +196,9 @@ window.renderIcon = function (name, cls = 'w-5 h-5', fill = 'none') {
   return `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${path}</svg>`;
 };
 
-window.brandLogoSvg = function (cls = 'w-10 h-10') {
-  return `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="${cls}">
+window.brandLogoSvg = function (cls = 'w-10 h-10', explicitUrl = '') {
+  const url = String(explicitUrl || window.__TTD_LOGO_URL || '').trim();
+  const originalSvg = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="${cls}">
     <defs>
       <linearGradient id="goldLogoGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
         <stop offset="0%" stop-color="#F6E2AE"/>
@@ -154,6 +216,11 @@ window.brandLogoSvg = function (cls = 'w-10 h-10') {
     <path d="M48 20L42 35H54L48 20Z" stroke="url(#goldLogoGrad)" stroke-width="2" stroke-linejoin="round"/>
     <path d="M41 35C41 39.2 44.1 42 48 42C51.9 42 55 39.2 55 35H41Z" fill="url(#goldLogoGrad)" fill-opacity="0.92"/>
   </svg>`;
+  if (!url || url === 'default' || url === 'inline-svg' || url === '/images/site-logo.svg') {
+    return originalSvg;
+  }
+  const safeUrl = window.escHtml ? window.escHtml(url) : url.replace(/"/g, '&quot;');
+  return `<img src="${safeUrl}" alt="Tax &amp; Tech Legal Logo" class="${cls} object-contain rounded-lg select-none" onerror="this.onerror=null;this.src='/images/site-logo.svg';" />`;
 };
 
 window.escHtml = function (str) {

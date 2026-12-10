@@ -32,7 +32,9 @@
     "emailNotifyEnabled": true,
     "whatsappCallLink": "",
     "mustChangeDefaultPassword": true,
-    "adminPasswordHash": "scrypt$9a7937b7cea124457eef7aa24d5556f5$da4cc2c05f965e137ddebd07066bbc3b1f15555dd05e5f0941aeb17c2a63e55d064fff282a1e79a04b854418c90cdb366b3639d26cedae09e355add3686434bd"
+    "logoUrl": "/images/site-logo.svg",
+    "adminPasswordHash": "pbkdf2_sha256$100000$e50d4873459c6cbc0a3eb92b26e33302$af70673e4ace179a53a7e0c0c2d87dda1e7d9d2d0b04fb2424d2a296064e9f09",
+    "sessionVersion": 1
   },
   "header": {
     "ctaLabel": "Book a Consultation",
@@ -690,6 +692,21 @@
     "backgroundImage": "/images/courthouse-scales.jpg"
   },
   "inquiries": [
+    {
+      "id": "inq-1796901316566",
+      "type": "contact",
+      "name": "Test User",
+      "phone": "01700000000",
+      "email": "",
+      "service": "General Legal Inquiry",
+      "preferredDate": "",
+      "subject": "",
+      "message": "Hello",
+      "status": "unread",
+      "createdAt": "2026-12-10T11:15:16.566Z",
+      "whatsappStatus": "not_configured",
+      "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
+    },
     {
       "id": "inq-demo-1",
       "type": "consultation",

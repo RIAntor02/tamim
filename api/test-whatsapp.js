@@ -1,27 +1,21 @@
 const {
   readSiteData,
   verifyAdminToken,
-  sendSilentWhatsapp,
+  getAdminTokenFromRequest,
+  sendSilentWhatsApp,
   sendJson,
-  readJsonBody,
-  getAdminTokenFromRequest
+  parseJsonBody
 } = require('./_lib/store');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
-
-  let body = {};
-  try {
-    body = (await readJsonBody(req)) || {};
-  } catch (_) {}
-
+  const body = await parseJsonBody(req);
   const current = await readSiteData();
   const token = getAdminTokenFromRequest(req, body);
-  const ua = req.headers['user-agent'] || '';
 
-  if (!verifyAdminToken(token, ua, current)) {
+  if (!verifyAdminToken(token, current)) {
     return sendJson(res, 401, { error: 'Unauthorized' });
   }
 
@@ -34,7 +28,7 @@ module.exports = async function handler(req, res) {
     message: 'অভিনন্দন! আপনার ওয়েবসাইটের অটোমেটিক ডাইরেক্ট WhatsApp সিস্টেম সফলভাবে কাজ করছে।'
   };
 
-  const result = await sendSilentWhatsapp(current.settings || {}, testInquiry);
+  const result = await sendSilentWhatsApp(current.settings || {}, testInquiry);
   return sendJson(res, 200, {
     success: result.status === 'sent',
     status: result.status,

@@ -206,6 +206,15 @@
     const an = state.rawData.analytics || {};
     const isBn = state.lang === 'bn';
 
+    const rawLogo = String(s.logoUrl || '').trim();
+    const isDefaultLogo = !rawLogo || rawLogo === 'default' || rawLogo === 'inline-svg' || rawLogo === '/images/site-logo.svg';
+    window.__TTD_LOGO_URL = isDefaultLogo ? '' : rawLogo;
+    const favHref = isDefaultLogo ? '/favicon.svg' : rawLogo;
+    const favEl = document.getElementById('site-favicon');
+    if (favEl) favEl.setAttribute('href', favHref);
+    const appleEl = document.getElementById('site-apple-icon');
+    if (appleEl) appleEl.setAttribute('href', isDefaultLogo ? '/images/site-logo.svg' : rawLogo);
+
     if (window.applyLegalTheme) window.applyLegalTheme(s.accentTheme || 'editorial-gold');
 
     const baseOrigin = (seo.canonicalBaseUrl && /^https?:\/\//i.test(seo.canonicalBaseUrl.trim()))
@@ -341,7 +350,7 @@
         alternateName: 'ট্যাক্স অ্যান্ড টেক লিগ্যাল',
         url: baseOrigin + '/',
         image: ogImage,
-        logo: ogImage,
+        logo: resolveAbsoluteUrl(s.logoUrl || '/images/site-logo.svg', baseOrigin),
         description: seo.geoAiSummary || pageDesc,
         telephone: s.phoneDisplay || '+880 1776-754726',
         email: s.email || 'smmahmudultamim4@gmail.com',
@@ -432,13 +441,36 @@
     schemaScript.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
   }
 
+  function extractGa4Id(raw) {
+    const m = String(raw || '').match(/G-[A-Z0-9]{4,}/i);
+    return m ? m[0].toUpperCase() : '';
+  }
+
+  function extractGtmId(raw) {
+    const m = String(raw || '').match(/GTM-[A-Z0-9]{4,}/i);
+    return m ? m[0].toUpperCase() : '';
+  }
+
+  function extractMetaPixelId(raw) {
+    const str = String(raw || '');
+    const initMatch = str.match(/fbq\s*\(\s*['"]init['"]\s*,\s*['"]([0-9]{8,22})['"]/i);
+    if (initMatch) return initMatch[1];
+    const idParamMatch = str.match(/[?&]id=([0-9]{8,22})/i);
+    if (idParamMatch) return idParamMatch[1];
+    const digits = str.replace(/[^0-9]/g, '');
+    return (digits.length >= 8 && digits.length <= 22) ? digits : '';
+  }
+
   let __analyticsInitialized = false;
+  let __activeGa4Id = '';
+  let __activePixelId = '';
+
   function initAnalyticsAndPixels() {
     if (__analyticsInitialized) return;
     const an = state.rawData.analytics || {};
 
-    const gtmId = String(an.gtmContainerId || '').trim();
-    if (/^GTM-[A-Z0-9]+$/i.test(gtmId)) {
+    const gtmId = extractGtmId(an.gtmContainerId);
+    if (gtmId) {
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       const gtmScript = document.createElement('script');
@@ -447,8 +479,9 @@
       document.head.appendChild(gtmScript);
     }
 
-    const ga4Id = String(an.ga4MeasurementId || '').trim();
-    if (/^G-[A-Z0-9]+$/i.test(ga4Id)) {
+    const ga4Id = extractGa4Id(an.ga4MeasurementId);
+    if (ga4Id) {
+      __activeGa4Id = ga4Id;
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
@@ -459,8 +492,9 @@
       document.head.appendChild(gaScript);
     }
 
-    const pixelId = String(an.metaPixelId || '').replace(/[^0-9]/g, '');
-    if (pixelId.length >= 10) {
+    const pixelId = extractMetaPixelId(an.metaPixelId);
+    if (pixelId) {
+      __activePixelId = pixelId;
       !(function (f, b, e, v, n, t, s) {
         if (f.fbq) return;
         n = f.fbq = function () {
@@ -507,17 +541,17 @@
   }
 
   function trackPageView() {
-    const an = state.rawData.analytics || {};
     const url = window.location.href;
     const title = document.title;
-    if (window.gtag && an.ga4MeasurementId) {
+    if (window.gtag && __activeGa4Id) {
       window.gtag('event', 'page_view', {
+        send_to: __activeGa4Id,
         page_title: title,
         page_location: url,
         page_path: state.path || '/'
       });
     }
-    if (window.fbq && an.metaPixelId) {
+    if (window.fbq && __activePixelId) {
       window.fbq('track', 'PageView');
     }
     if (window.dataLayer) {
@@ -528,10 +562,10 @@
   function trackConversionEvent(eventName, metaEventName, params = {}) {
     const an = state.rawData.analytics || {};
     if (an.trackConversions === false) return;
-    if (window.gtag && an.ga4MeasurementId) {
-      window.gtag('event', eventName, params);
+    if (window.gtag && __activeGa4Id) {
+      window.gtag('event', eventName, Object.assign({ send_to: __activeGa4Id }, params));
     }
-    if (window.fbq && an.metaPixelId && metaEventName) {
+    if (window.fbq && __activePixelId && metaEventName) {
       window.fbq('track', metaEventName, params);
     }
     if (window.dataLayer) {
@@ -657,7 +691,7 @@
 
   async function loadCMS() {
     try {
-      const res = await fetch('/api/cms?t=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch('/api/cms.php?t=' + Date.now(), { cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         if (json && json.settings) {
@@ -984,7 +1018,7 @@
             <div class="flex items-center justify-between gap-2 h-[76px]">
               <!-- Brand Logo (min-w-0 prevents overflow on small phones) -->
               <a href="/" data-nav="/" class="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
-                ${logo('w-8 h-8 sm:w-10 sm:h-10 shrink-0')}
+                ${logo('w-9 h-9 sm:w-11 sm:h-11 shrink-0', s.logoUrl)}
                 <div class="leading-tight min-w-0">
                   <span class="block font-legal text-sm sm:text-lg xl:text-xl font-bold text-white truncate">${esc(s.siteName)}</span>
                   <span class="block text-[10px] sm:text-xs text-gold-light font-medium tracking-wide truncate">${esc(s.tagline)}</span>
@@ -1153,7 +1187,7 @@
             <!-- Col 1 -->
             <div class="flex flex-col items-center md:items-start space-y-4">
               <a href="/" data-nav="/" class="flex items-center justify-center md:justify-start gap-3">
-                ${logo('w-10 h-10')}
+                ${logo('w-11 h-11', s.logoUrl)}
                 <div class="leading-tight text-left">
                   <span class="block font-legal text-lg font-bold text-white">${esc(s.siteName)}</span>
                   <span class="block text-xs font-bold text-gold-light">${esc(s.tagline)}</span>
@@ -2479,7 +2513,7 @@
 
   function saveInquiryToSite(payload) {
     try {
-      fetch('/api/inquiries', {
+      fetch('/api/inquiries.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

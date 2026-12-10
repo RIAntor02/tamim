@@ -43,7 +43,7 @@
     if (!state.token) return;
     state.updaterLoading = true;
     try {
-      const res = await fetch('/api/update-zip?t=' + Date.now(), {
+      const res = await fetch('/api/update-zip.php?t=' + Date.now(), {
         headers: { 'X-Admin-Auth': state.token },
         cache: 'no-store'
       });
@@ -102,7 +102,7 @@
   async function loadCMS() {
     try {
       const headers = state.token ? { 'X-Admin-Auth': state.token } : {};
-      const res = await fetch('/api/cms?t=' + Date.now(), { headers, cache: 'no-store' });
+      const res = await fetch('/api/cms.php?t=' + Date.now(), { headers, cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
         if (json && json.settings) {
@@ -117,6 +117,7 @@
         if (local) state.data = JSON.parse(local);
       } catch (__) {}
     }
+    window.__TTD_LOGO_URL = state.data.settings?.logoUrl || '/images/site-logo.svg';
     if (window.applyLegalTheme) window.applyLegalTheme(state.data.settings?.accentTheme || 'editorial-gold');
     render();
   }
@@ -131,7 +132,7 @@
 
     try {
       const payload = Object.assign({}, state.data, { _authToken: state.token });
-      const res = await fetch('/api/cms', {
+      const res = await fetch('/api/cms.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
         body: JSON.stringify(payload)
@@ -144,7 +145,8 @@
       }
       if (json.data) state.data = json.data;
       state.dirty = false;
-      if (window.applyLegalTheme) window.applyLegalTheme(state.data.settings?.accentTheme || 'editorial-gold');
+      window.__TTD_LOGO_URL = state.data.settings?.logoUrl || '/images/site-logo.svg';
+    if (window.applyLegalTheme) window.applyLegalTheme(state.data.settings?.accentTheme || 'editorial-gold');
       showToast(successMsg);
       render();
     } catch (err) {
@@ -165,6 +167,56 @@
     }
   }
 
+  let __exportingZip = false;
+  async function downloadFullLiveSiteZip() {
+    if (__exportingZip) return;
+    if (state.dirty) {
+      await persistChanges('পরিবর্তনগুলো সেভ হয়েছে — এখন ফুল ওয়েবসাইট ZIP তৈরি হচ্ছে...');
+    }
+    __exportingZip = true;
+    showToast('পুরো ওয়েবসাইটের A-to-Z জিপ ফাইল তৈরি হচ্ছে...');
+    try {
+      const res = await fetch('/api/export-site-zip.php?t=' + Date.now(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Auth': state.token
+        },
+        body: JSON.stringify({
+          _authToken: state.token,
+          snapshot: state.data
+        }),
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        let errMsg = 'Could not export website ZIP';
+        try {
+          const j = await res.json();
+          if (j && j.error) errMsg = j.error;
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
+      const blob = await res.blob();
+      const disp = res.headers.get('Content-Disposition') || '';
+      const fnMatch = disp.match(/filename="?([^";]+)"?/i);
+      const fileName = fnMatch ? fnMatch[1] : ('tax-and-tech-legal-live-site-' + new Date().toISOString().slice(0, 10) + '.zip');
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('সফল! পুরো ওয়েবসাইটের A-to-Z জিপ ফাইল ডাউনলোড শুরু হয়েছে।');
+    } catch (err) {
+      showToast('Export error: ' + (err.message || 'Failed to generate ZIP'), true);
+    } finally {
+      __exportingZip = false;
+    }
+  }
+
   async function uploadImage(file, onSuccess) {
     if (!file) return;
     const fd = new FormData();
@@ -172,7 +224,7 @@
     fd.append('token', state.token);
     showToast('ছবি আপলোড হচ্ছে...');
     try {
-      const res = await fetch('/api/upload', {
+      const res = await fetch('/api/upload.php', {
         method: 'POST',
         headers: { 'X-Admin-Auth': state.token },
         body: fd
@@ -258,7 +310,7 @@
       <div class="min-h-screen bg-[#EEF2F7] flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-white border border-slate-300 rounded-2xl overflow-hidden">
           <div class="bg-hero px-8 py-7 text-center space-y-2">
-            <div class="flex justify-center">${logo('w-12 h-12')}</div>
+            <div class="flex justify-center">${logo('w-14 h-14', s.logoUrl)}</div>
             <h1 class="font-legal text-2xl font-bold text-white">${esc(s.siteName || 'Tax & Tech Legal')}</h1>
             <p class="text-xs uppercase tracking-widest text-gold-light font-semibold">Chamber CMS Admin Panel (/tech)</p>
           </div>
@@ -314,6 +366,12 @@
               <button data-tab="pages" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2">
                 ${icon('Edit3', 'w-4 h-4')} Edit Pages &amp; Sections
               </button>
+              <button type="button" data-export-full-zip class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-400/50 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2">
+                ${icon('Download', 'w-4 h-4')} Download Full Site (.zip)
+              </button>
+              <button type="button" data-jump-password class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/50 text-gold-light font-bold text-xs sm:text-sm inline-flex items-center gap-2">
+                ${icon('Lock', 'w-4 h-4')} Change Password
+              </button>
               <button data-quick-new-post class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2">
                 ${icon('Plus', 'w-4 h-4 text-gold-light')} New Post
               </button>
@@ -345,9 +403,9 @@
                   <span class="w-10 h-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">${icon('Edit3', 'w-5 h-5')}</span>
                   <div><p class="text-sm font-bold text-slate-900">Blog Editorial Studio</p><p class="text-xs text-slate-500">নতুন আর্টিকেল লিখুন ও প্রতিটি পোস্ট এডিট করুন</p></div>
                 </button>
-                <button data-tab="updater" class="hover-chip p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 text-left flex items-center gap-3">
-                  <span class="w-10 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">${icon('Upload', 'w-5 h-5')}</span>
-                  <div><p class="text-sm font-bold text-slate-900">Safe ZIP Site Updater</p><p class="text-xs text-slate-600">ডাটা না হারিয়েই ওয়েবসাইটের আপডেট জিপ আপলোড</p></div>
+                <button type="button" data-export-full-zip class="hover-chip p-4 rounded-xl border border-emerald-300 bg-emerald-50/80 text-left flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">${icon('Download', 'w-5 h-5')}</span>
+                  <div><p class="text-sm font-bold text-slate-900">Download Full Site (.zip)</p><p class="text-xs text-slate-600">সব এডিট ও ছবি সহ পুরো সাইট A-to-Z ডাউনলোড</p></div>
                 </button>
                 <button data-tab="header-footer" class="hover-chip p-4 rounded-xl border border-slate-200 bg-slate-50 text-left flex items-center gap-3">
                   <span class="w-10 h-10 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">${icon('PanelTop', 'w-5 h-5')}</span>
@@ -885,12 +943,30 @@
         <div class="space-y-6">
           <div class="bg-hero rounded-2xl p-6 text-white space-y-2 border border-slate-800">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold uppercase tracking-wider">
-              ${icon('ShieldCheck', 'w-3.5 h-3.5')} Safe Smart-Adapt ZIP Update Engine
+              ${icon('ShieldCheck', 'w-3.5 h-3.5')} Full Live Site ZIP Export &amp; Safe Updater
             </div>
-            <h3 class="font-legal text-2xl font-bold text-white">Website &amp; Page Update via ZIP Upload</h3>
+            <h3 class="font-legal text-2xl font-bold text-white">Export Full Live Website (.zip) &amp; Safe ZIP Updater</h3>
             <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-              এখানে নতুন ভার্সনের <code class="px-1.5 py-0.5 rounded bg-white/10 text-gold-light">.zip</code> আপডেট ফাইল আপলোড করলে আপনার লাইভ ওয়েবসাইটের <strong>কোনো পোস্ট, পেজ টেক্সট, সার্ভিস, ক্লায়েন্ট মেসেজ বা আপলোড করা ছবি পরিবর্তন বা ডিলিট হবে না</strong>—শুধুমাত্র নতুন ডিজাইন/কোড আপডেট এবং নতুন কোনো সেকশন থাকলে সেটি স্বয়ংক্রিয়ভাবে অ্যাডাপ্ট হয়ে যাবে। আপডেটের আগে অটো-ব্যাকআপও সেভ থাকবে।
+              সাইটের ভেতর আপনি যা যা পরিবর্তন করেছেন (সব পেজ, পোস্ট, থিম কালার, GA4/Pixel, ও আপলোড করা ছবি/ভিডিও) সবকিছুসহ <strong>পুরো ওয়েবসাইটের A-to-Z জিপ ফাইল ডাউনলোড</strong> করুন—যাতে অন্য যেকোনো হোস্টিংয়ে Unzip করলেই হুবহু পুরো সাইট লাইভ হয়ে যায়।
             </p>
+          </div>
+
+          <!-- FULL LIVE WEBSITE A-TO-Z ZIP DOWNLOAD SYSTEM -->
+          <div class="${CARD_CLS} space-y-4 border-2 border-emerald-300 bg-gradient-to-br from-emerald-50/70 via-white to-slate-50">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">
+                  ${icon('CheckCircle2', 'w-3.5 h-3.5')} A-to-Z Hosting-Ready Package
+                </span>
+                <h4 class="font-legal text-lg sm:text-xl font-bold text-slate-900">Download Complete Live Website (.zip)</h4>
+                <p class="text-xs text-slate-600 max-w-2xl leading-relaxed">
+                  এই বাটনে ক্লিক করলে আপনার এডিট করা <strong>সব পেজ টেক্সট, ব্লগ পোস্ট, সার্ভিস, থিম কালার, GA4 ট্যাগ, Meta Pixel, SEO সেটিংস, অ্যাডমিন লগইন এবং <code>/uploads/</code> ফোল্ডারের সব ছবি ও ভিডিও</strong> একসাথে একটি রেডি-টু-হোস্ট <code>.zip</code> ফাইলে ডাউনলোড হবে। অন্য হোস্টিংয়ের <code>public_html</code>-এ Extract করলেই সব A-to-Z চলে আসবে।
+                </p>
+              </div>
+              <button type="button" data-export-full-zip class="btn-whatsapp px-6 py-3.5 rounded-xl bg-emerald-700 text-white border border-emerald-500 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shrink-0">
+                ${icon('Download', 'w-4 h-4')} <span>Download Full Live Site (.zip)</span>
+              </button>
+            </div>
           </div>
 
           <div class="${CARD_CLS} space-y-5">
@@ -933,8 +1009,8 @@
               <div>
                 <p class="text-sm font-bold text-slate-900">Select Website Update ZIP Package (.zip)</p>
                 <p class="text-xs text-slate-500 mt-0.5">
-                  Server Upload Limit: <strong>${esc(info.uploadMaxFilesize || '4.5MB (Vercel)')}</strong>
-                  ${info.platform === 'vercel' ? ' • <span class="text-amber-700 font-bold">Vercel Git Deploy Active (use GitHub push for code updates; Export/Import JSON for data)</span>' : (info.zipEnabled === false ? ' • <span class="text-red-600 font-bold">ZIP Updater Disabled</span>' : ' • <span class="text-emerald-700 font-bold">ZipArchive Ready ✓</span>')}
+                  Server Upload Limit: <strong>${esc(info.uploadMaxFilesize || 'Check cPanel')}</strong>
+                  ${info.zipEnabled === false ? ' • <span class="text-red-600 font-bold">PHP ZipArchive Disabled!</span>' : ' • <span class="text-emerald-700 font-bold">ZipArchive Ready ✓</span>'}
                 </p>
               </div>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -1741,6 +1817,46 @@
           </div>
         </div>
 
+        <!-- WEBSITE LOGO & FAVICON SETTINGS -->
+        <div class="${CARD_CLS} space-y-4 border-2 border-amber-200 bg-gradient-to-br from-amber-50/40 via-white to-slate-50">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="font-legal text-lg font-bold text-slate-900 flex items-center gap-2">
+                ${icon('ShieldCheck', 'w-5 h-5 text-gold')} Website Logo &amp; Browser Favicon (সাইটের লোগো)
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">
+                হেডার, ফুটার, অ্যাডমিন প্যানেল এবং ব্রাউজার ট্যাবে দেখানোর জন্য আপনার কাস্টম লোগো (PNG, SVG, WEBP, JPG) আপলোড করুন অথবা ডিফল্ট চেম্বার লোগো ব্যবহার করুন।
+              </p>
+            </div>
+            <button type="button" id="reset-default-logo-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800">
+              Reset Default Crest Logo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+            <div class="md:col-span-4 flex flex-col items-center justify-center p-5 rounded-2xl bg-hero border border-slate-800 text-center space-y-2">
+              <img id="prev-site-logo" src="${esc(d.settings.logoUrl || '/images/site-logo.svg')}" alt="Site Logo Preview" class="w-20 h-20 object-contain rounded-xl" />
+              <p class="font-legal text-sm font-bold text-white">${esc(d.settings.siteName || 'Tax & Tech Legal')}</p>
+              <p class="text-[11px] text-gold-light">${esc(d.settings.tagline || '')}</p>
+            </div>
+            <div class="md:col-span-8 space-y-3">
+              <div>
+                <label class="${LABEL_CLS}">Logo Image URL or Data URI</label>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <input id="inp-site-logo" data-bind="settings.logoUrl" type="text" value="${esc(d.settings.logoUrl || '/images/site-logo.svg')}" placeholder="/images/site-logo.svg" class="${INPUT_CLS} font-mono text-xs" />
+                  <label class="px-4 py-2.5 rounded-xl bg-hero text-white text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+                    ${icon('Upload', 'w-4 h-4 text-gold-light')} Upload Logo
+                    <input data-upload-target="settings.logoUrl" data-upload-input="inp-site-logo" data-upload-preview="prev-site-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                পরামর্শ: স্বচ্ছ ব্যাকগ্রাউন্ডের (Transparent PNG বা SVG, 256×256px) লোগো সবচেয়ে ভালো দেখাবে। আপলোড করার পর উপরে <strong>Save Changes</strong> ক্লিক করুন।
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div class="${CARD_CLS} space-y-4">
           <h3 class="font-legal text-lg font-bold text-slate-900 flex items-center gap-2">${icon('Settings', 'w-5 h-5 text-gold')} Chamber Contact, Fee, SEO &amp; Login Security</h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1802,7 +1918,7 @@
               <input required name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="আবার নতুন পাসওয়ার্ড দিন" class="${INPUT_CLS}" />
             </div>
             <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p class="text-[11px] text-slate-500">পরিবর্তন সেভ করলে পুরোনো সব লগইন সেশন বাতিল হয়ে নতুন সিকিউর টোকেন চালু হবে।</p>
+              <p class="text-[11px] text-slate-500">পরিবর্তন সেভ করলে পুরোনো সব লগইন সেশন বাতিল হয়ে নতুন সিকিউর টোকেন চালু হবে। (Vercel-এ স্থায়ী ব্যাকআপের জন্য পরিবর্তনের পর Full Site .zip ডাউনলোড বা KV/Env সেট করতে পারবেন)</p>
               <button type="submit" id="save-creds-btn" class="btn-brand px-5 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2">
                 ${icon('ShieldCheck', 'w-4 h-4 text-gold-light')} <span>Update Username &amp; Password</span>
               </button>
@@ -1918,12 +2034,12 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="${LABEL_CLS}">Google Analytics 4 Measurement ID (GA4 Tag)</label>
-              <input data-bind="analytics.ga4MeasurementId" type="text" value="${esc((d.analytics && d.analytics.ga4MeasurementId) || '')}" placeholder="G-XXXXXXXXXX" class="${INPUT_CLS} font-mono font-bold bg-white" />
+              <label class="${LABEL_CLS}">Google Analytics 4 Tag / Measurement ID (G-XXXX বা পুরো কোড)</label>
+              <input id="quick-ga4-input" data-bind="analytics.ga4MeasurementId" type="text" value="${esc((d.analytics && d.analytics.ga4MeasurementId) || '')}" placeholder="G-XXXXXXXXXX" class="${INPUT_CLS} font-mono font-bold bg-white" />
             </div>
             <div>
-              <label class="${LABEL_CLS}">Meta Pixel ID (Facebook Pixel)</label>
-              <input data-bind="analytics.metaPixelId" type="text" value="${esc((d.analytics && d.analytics.metaPixelId) || '')}" placeholder="e.g. 123456789012345" class="${INPUT_CLS} font-mono font-bold bg-white" />
+              <label class="${LABEL_CLS}">Meta Pixel ID / Pixel Code (ID বা পুরো কোড)</label>
+              <input id="quick-pixel-input" data-bind="analytics.metaPixelId" type="text" value="${esc((d.analytics && d.analytics.metaPixelId) || '')}" placeholder="e.g. 123456789012345" class="${INPUT_CLS} font-mono font-bold bg-white" />
             </div>
             <div>
               <label class="${LABEL_CLS}">Google Tag Manager ID (GTM — Optional)</label>
@@ -1948,10 +2064,11 @@
 
         <div class="${CARD_CLS} flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h4 class="font-legal text-base font-bold text-slate-900">Backup &amp; Restore Site Data</h4>
-            <p class="text-xs text-slate-500">পুরো ওয়েবসাইটের ব্যাকআপ JSON ফাইল হিসেবে ডাউনলোড বা রিস্টোর করুন।</p>
+            <h4 class="font-legal text-base font-bold text-slate-900">Full Website ZIP Export &amp; Data Backup</h4>
+            <p class="text-xs text-slate-500">সব এডিট ও ছবি সহ পুরো সাইট A-to-Z জিপ হিসেবে ডাউনলোড করুন অথবা JSON ব্যাকআপ নিন।</p>
           </div>
-          <div class="flex gap-3">
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" data-export-full-zip class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">${icon('Download', 'w-4 h-4')} Download Full Site (.zip)</button>
             <button id="export-json-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">${icon('Download', 'w-4 h-4')} Export JSON</button>
             <label class="px-4 py-2.5 rounded-xl bg-hero text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
               ${icon('Upload', 'w-4 h-4 text-gold-light')} Import JSON
@@ -2147,7 +2264,7 @@
           const password = fd.get('password');
           state.loginError = '';
           try {
-            const res = await fetch('/api/auth', {
+            const res = await fetch('/api/auth.php', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ username, password })
@@ -2156,7 +2273,7 @@
             let json = null;
             try { json = JSON.parse(rawText); } catch (_) {}
             if (!json || typeof json !== 'object') {
-              state.loginError = `Server returned HTTP ${res.status} (non-JSON response). Please check /api/auth deployment logs.`;
+              state.loginError = `Server returned HTTP ${res.status} (non-JSON response). Please verify PHP 7.4+ and data/ folder permissions (755).`;
               render();
               return;
             }
@@ -2174,7 +2291,7 @@
               sessionStorage.setItem('ttd_admin_token', state.token);
               render();
             } else {
-              state.loginError = 'Network/Server error: ' + (err && err.message ? err.message : 'Unable to reach /api/auth');
+              state.loginError = 'Network/Server error: ' + (err && err.message ? err.message : 'Unable to reach /api/auth.php');
               render();
             }
           }
@@ -2188,7 +2305,7 @@
       { id: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
       { id: 'pages', label: 'Pages & Sections', icon: 'Edit3' },
       { id: 'posts', label: 'Blog Posts', icon: 'FileText' },
-      { id: 'updater', label: 'Site Updater (ZIP)', icon: 'Upload' },
+      { id: 'updater', label: 'Export & Update (ZIP)', icon: 'Upload' },
       { id: 'images', label: 'All Page Images', icon: 'Image' },
       { id: 'categories', label: 'Categories', icon: 'FolderKanban' },
       { id: 'header-footer', label: 'Mega Menu & Footer', icon: 'PanelTop' },
@@ -2204,7 +2321,7 @@
         <aside class="fixed lg:static inset-y-0 left-0 z-40 bg-white border-r border-slate-200 text-gray-900 flex flex-col transition-transform duration-200 ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}" style="width:272px;">
           <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-hero text-white">
             <div class="flex items-center gap-3">
-              ${logo('w-9 h-9')}
+              ${logo('w-10 h-10', state.data.settings?.logoUrl)}
               <div class="leading-tight">
                 <p class="font-legal text-sm font-bold text-white">${esc(state.data.settings.siteName)}</p>
                 <p class="text-[10px] uppercase tracking-widest text-gold-light font-extrabold">/tech CMS Admin</p>
@@ -2416,7 +2533,7 @@
         fd.append('preserveImages', state.updaterOptions.preserveImages ? '1' : '0');
 
         try {
-          const res = await fetch('/api/update-zip', {
+          const res = await fetch('/api/update-zip.php', {
             method: 'POST',
             headers: { 'X-Admin-Auth': state.token },
             body: fd
@@ -2446,7 +2563,7 @@
         const fname = btn.getAttribute('data-restore-backup');
         if (!confirm('Restore site data from ' + fname + '? A backup of your current data will be saved first.')) return;
         try {
-          const res = await fetch('/api/update-zip', {
+          const res = await fetch('/api/update-zip.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
             body: JSON.stringify({ action: 'restore', backupFile: fname, _authToken: state.token })
@@ -2463,7 +2580,62 @@
       });
     });
 
-        const jumpSeoBtn = document.getElementById('jump-to-seo-tab-btn');
+            document.querySelectorAll('[data-jump-password]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = 'settings';
+        render();
+        setTimeout(() => {
+          const el = document.getElementById('change-credentials-form');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      });
+    });
+
+    const resetLogoBtn = document.getElementById('reset-default-logo-btn');
+    if (resetLogoBtn) {
+      resetLogoBtn.addEventListener('click', () => {
+        state.data.settings.logoUrl = '/images/site-logo.svg';
+        window.__TTD_LOGO_URL = '/images/site-logo.svg';
+        const inp = document.getElementById('inp-site-logo');
+        if (inp) inp.value = '/images/site-logo.svg';
+        const prev = document.getElementById('prev-site-logo');
+        if (prev) prev.src = '/images/site-logo.svg';
+        markDirty();
+        showToast('ডিফল্ট চেম্বার লোগো সেট করা হয়েছে — Save Changes ক্লিক করুন।');
+      });
+    }
+
+    document.querySelectorAll('[data-export-full-zip]').forEach(btn => {
+      btn.addEventListener('click', () => downloadFullLiveSiteZip());
+    });
+
+    // Auto-extract clean GA4 ID & Meta Pixel ID if user pastes full <script> snippet
+    document.querySelectorAll('[data-bind="analytics.ga4MeasurementId"]').forEach(inp => {
+      inp.addEventListener('blur', () => {
+        const m = String(inp.value || '').match(/G-[A-Z0-9]{4,}/i);
+        if (m && inp.value.trim() !== m[0].toUpperCase()) {
+          inp.value = m[0].toUpperCase();
+          setByPath(state.data, 'analytics.ga4MeasurementId', inp.value);
+          markDirty();
+          showToast('GA4 Measurement ID স্বয়ংক্রিয়ভাবে এক্সট্র্যাক্ট হয়েছে: ' + inp.value);
+        }
+      });
+    });
+    document.querySelectorAll('[data-bind="analytics.metaPixelId"]').forEach(inp => {
+      inp.addEventListener('blur', () => {
+        const str = String(inp.value || '');
+        const mInit = str.match(/fbq\s*\(\s*['"]init['"]\s*,\s*['"]([0-9]{8,22})['"]/i);
+        const mId = mInit || str.match(/[?&]id=([0-9]{8,22})/i);
+        if (mId && str.trim() !== mId[1]) {
+          inp.value = mId[1];
+          setByPath(state.data, 'analytics.metaPixelId', inp.value);
+          markDirty();
+          showToast('Meta Pixel ID স্বয়ংক্রিয়ভাবে এক্সট্র্যাক্ট হয়েছে: ' + inp.value);
+        }
+      });
+    });
+
+    const jumpSeoBtn = document.getElementById('jump-to-seo-tab-btn');
     if (jumpSeoBtn) jumpSeoBtn.addEventListener('click', () => {
       state.activeTab = 'seo-analytics';
       render();
@@ -2478,7 +2650,7 @@
       render();
       if (oldTok) {
         try {
-          await fetch('/api/auth', {
+          await fetch('/api/auth.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': oldTok },
             body: JSON.stringify({ action: 'logout', _authToken: oldTok })
@@ -2521,7 +2693,7 @@
         if (btn) btn.disabled = true;
 
         try {
-          const res = await fetch('/api/auth', {
+          const res = await fetch('/api/auth.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
             body: JSON.stringify({
@@ -2922,7 +3094,7 @@
         testWaBtn.disabled = true;
         testWaBtn.textContent = 'Sending Test...';
         try {
-          const res = await fetch('/api/test-whatsapp', {
+          const res = await fetch('/api/test-whatsapp.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
             body: JSON.stringify({ _authToken: state.token })

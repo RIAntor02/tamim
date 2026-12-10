@@ -1,8 +1,8 @@
 {
   "name": "tax-and-tech-legal",
-  "version": "15.0.0",
+  "version": "17.0.0",
   "private": true,
-  "description": "Tax & Tech Legal — Bilingual (EN/BN) Legal Consultancy Website & Admin CMS (Vercel Ready)",
+  "description": "Tax & Tech Legal — Bilingual Chambers Website & Serverless CMS (Vercel + Hosting Ready)",
   "engines": {
     "node": ">=18.0.0"
   }

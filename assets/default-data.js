@@ -32,7 +32,8 @@ window.DEFAULT_SITE_DATA = {
     "waWebhookUrl": "",
     "emailNotifyEnabled": true,
     "whatsappCallLink": "",
-    "mustChangeDefaultPassword": true
+    "mustChangeDefaultPassword": true,
+    "logoUrl": "/images/site-logo.svg"
   },
   "header": {
     "ctaLabel": "Book a Consultation",

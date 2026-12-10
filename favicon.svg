@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="navyBadgeBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#162D52"/>
+      <stop offset="100%" stop-color="#091426"/>
+    </linearGradient>
+    <linearGradient id="goldLogoGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E2AE"/>
+      <stop offset="50%" stop-color="#D4A654"/>
+      <stop offset="100%" stop-color="#9E732B"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#navyBadgeBg)" stroke="url(#goldLogoGrad)" stroke-width="2.2"/>
+  <path d="M32 10V52" stroke="url(#goldLogoGrad)" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="32" cy="10" r="3.5" fill="url(#goldLogoGrad)"/>
+  <path d="M21 54H43" stroke="url(#goldLogoGrad)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M25 50H39" stroke="url(#goldLogoGrad)" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M12 20H52" stroke="url(#goldLogoGrad)" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M16 20L10 35H22L16 20Z" stroke="url(#goldLogoGrad)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9 35C9 39.2 12.1 42 16 42C19.9 42 23 39.2 23 35H9Z" fill="url(#goldLogoGrad)" fill-opacity="0.92"/>
+  <path d="M48 20L42 35H54L48 20Z" stroke="url(#goldLogoGrad)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M41 35C41 39.2 44.1 42 48 42C51.9 42 55 39.2 55 35H41Z" fill="url(#goldLogoGrad)" fill-opacity="0.92"/>
+</svg>

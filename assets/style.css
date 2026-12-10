@@ -2,22 +2,31 @@
    TAX & TECH LEGAL — REALISTIC CHAMBER EDITORIAL GRADING & FULL-SCREEN UI
    ===================================================================== */
 :root {
-  --hero-bg: #0B1526;
-  --brand-primary: #1B365D;
-  --accent-gold: #C89B4B;
-  --accent-gold-light: #E6C47A;
-  --sec-trusted: #F4EFE6;
-  --sec-services: #FCFBF8;
-  --sec-why: #EAEFE9;
-  --sec-cases: #EDF1F5;
-  --sec-blog: #FAF5EB;
-  --sec-reviews: #F2F0EC;
-  --sec-cta: #112437;
-  --sec-footer: #0A1322;
+  --hero-bg: #091426;
+  --hero-bg-deep: #040A14;
+  --brand-primary: #16325B;
+  --accent-gold: #B88735;
+  --accent-gold-light: #E8C574;
+  --sec-trusted: #F3ECE0;
+  --sec-trusted-end: #E7DEC9;
+  --sec-briefing: #F9F7F2;
+  --sec-briefing-end: #EFECE3;
+  --sec-services: #FFFFFF;
+  --sec-services-end: #F3EFE6;
+  --sec-why: #E7EFEA;
+  --sec-why-end: #DAE6DF;
+  --sec-cases: #EBF0F7;
+  --sec-cases-end: #DCE4F0;
+  --sec-blog: #FAF4E8;
+  --sec-blog-end: #F1E6D2;
+  --sec-reviews: #F1EFF5;
+  --sec-reviews-end: #E4E0EC;
+  --sec-cta: #11293E;
+  --sec-footer: #081120;
   --ink-black: #0F172A;
   --ink-body: #334155;
   --ink-muted: #5B6779;
-  --line-border: #D8DEE8;
+  --line-border: #D5DCE6;
 }
 
 html {
@@ -68,48 +77,47 @@ h1, h2, h3, h4, .font-legal {
 }
 
 /* =====================================================================
-   REALISTIC EDITORIAL COLOR GRADING & ORGANIC CHAMBER SURFACES
-   (Natural Bond Paper, Legal Parchment, Botanical Sage, Limestone & Oxford Navy)
+   DYNAMIC THEME-AWARE REALISTIC EDITORIAL COLOR GRADING
    ===================================================================== */
 .bg-hero {
-  background: radial-gradient(circle at 18% 24%, rgba(33, 62, 105, 0.45) 0%, transparent 55%),
-              linear-gradient(135deg, var(--hero-bg) 0%, #09111E 100%);
+  background: radial-gradient(circle at 20% 24%, rgba(232, 197, 116, 0.11) 0%, transparent 52%),
+              linear-gradient(135deg, var(--hero-bg) 0%, var(--hero-bg-deep) 100%);
 }
 .bg-brand {
   background-color: var(--brand-primary);
 }
 .bg-sec-trusted {
-  background: linear-gradient(180deg, var(--sec-trusted) 0%, #ECE3D3 100%);
+  background: linear-gradient(180deg, var(--sec-trusted) 0%, var(--sec-trusted-end) 100%);
 }
 .bg-sec-briefing {
-  background: radial-gradient(circle at 82% 20%, rgba(200, 155, 75, 0.08) 0%, transparent 50%),
-              linear-gradient(180deg, #F8F6F1 0%, #EFECE4 100%);
+  background: radial-gradient(circle at 82% 18%, rgba(200, 155, 75, 0.09) 0%, transparent 52%),
+              linear-gradient(180deg, var(--sec-briefing) 0%, var(--sec-briefing-end) 100%);
 }
 .bg-sec-services {
-  background: linear-gradient(180deg, var(--sec-services) 0%, #F4F0E8 100%);
+  background: linear-gradient(180deg, var(--sec-services) 0%, var(--sec-services-end) 100%);
 }
 .bg-sec-why {
-  background: linear-gradient(165deg, var(--sec-why) 0%, #DFE7DF 100%);
+  background: linear-gradient(165deg, var(--sec-why) 0%, var(--sec-why-end) 100%);
 }
 .bg-sec-cases {
-  background: linear-gradient(180deg, var(--sec-cases) 0%, #E2E8F0 100%);
+  background: linear-gradient(180deg, var(--sec-cases) 0%, var(--sec-cases-end) 100%);
 }
 .bg-sec-blog {
-  background: radial-gradient(circle at 15% 15%, rgba(200, 155, 75, 0.09) 0%, transparent 45%),
-              linear-gradient(180deg, var(--sec-blog) 0%, #F2EAD9 100%);
+  background: radial-gradient(circle at 14% 16%, rgba(200, 155, 75, 0.10) 0%, transparent 48%),
+              linear-gradient(180deg, var(--sec-blog) 0%, var(--sec-blog-end) 100%);
 }
 .bg-sec-reviews {
-  background: linear-gradient(180deg, var(--sec-reviews) 0%, #E7E3DC 100%);
+  background: linear-gradient(180deg, var(--sec-reviews) 0%, var(--sec-reviews-end) 100%);
 }
 .bg-sec-cta {
-  background: radial-gradient(circle at 50% 15%, rgba(200, 155, 75, 0.14) 0%, transparent 60%),
-              linear-gradient(135deg, var(--sec-cta) 0%, #0B1726 100%);
+  background: radial-gradient(circle at 50% 15%, rgba(232, 197, 116, 0.16) 0%, transparent 60%),
+              linear-gradient(135deg, var(--sec-cta) 0%, var(--hero-bg-deep) 100%);
 }
 .bg-sec-footer {
-  background: linear-gradient(180deg, var(--sec-footer) 0%, #070E19 100%);
+  background: linear-gradient(180deg, var(--sec-footer) 0%, #040912 100%);
 }
 
-/* Subtle Organic Paper & Film Grain Texture (Removes Flat Digital Look) */
+/* Subtle Organic Paper & Film Grain Texture */
 .sec-textured {
   position: relative;
 }
@@ -119,7 +127,7 @@ h1, h2, h3, h4, .font-legal {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.024;
+  opacity: 0.022;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -143,53 +151,53 @@ h1, h2, h3, h4, .font-legal {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.05) saturate(0.92) sepia(0.06);
+  filter: contrast(1.06) saturate(0.94) sepia(0.05);
 }
 .scrim-hero {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 22% 45%, rgba(200, 155, 75, 0.10) 0%, transparent 52%),
-    linear-gradient(90deg, rgba(10, 19, 34, 0.96) 0%, rgba(11, 21, 38, 0.89) 44%, rgba(11, 21, 38, 0.42) 68%, rgba(11, 21, 38, 0.12) 100%);
+    radial-gradient(circle at 22% 45%, rgba(232, 197, 116, 0.12) 0%, transparent 52%),
+    linear-gradient(90deg, rgba(8, 17, 32, 0.96) 0%, rgba(9, 20, 38, 0.89) 44%, rgba(9, 20, 38, 0.42) 68%, rgba(9, 20, 38, 0.12) 100%);
 }
 .scrim-dark-banner {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 20%, rgba(200, 155, 75, 0.12) 0%, transparent 58%),
-    linear-gradient(135deg, rgba(10, 19, 34, 0.90) 0%, rgba(18, 36, 62, 0.84) 100%);
+    radial-gradient(circle at 50% 20%, rgba(232, 197, 116, 0.14) 0%, transparent 58%),
+    linear-gradient(135deg, rgba(8, 17, 32, 0.90) 0%, rgba(18, 36, 62, 0.84) 100%);
 }
 .scrim-cta {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 18%, rgba(200, 155, 75, 0.16) 0%, transparent 60%),
-    linear-gradient(135deg, rgba(14, 34, 50, 0.91) 0%, rgba(10, 19, 34, 0.94) 100%);
+    radial-gradient(circle at 50% 18%, rgba(232, 197, 116, 0.16) 0%, transparent 60%),
+    linear-gradient(135deg, rgba(14, 34, 50, 0.91) 0%, rgba(8, 17, 32, 0.94) 100%);
 }
 .scrim-footer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 19, 34, 0.93) 0%, rgba(7, 14, 25, 0.97) 100%);
+  background: linear-gradient(180deg, rgba(8, 17, 32, 0.93) 0%, rgba(5, 11, 20, 0.97) 100%);
 }
 .scrim-light-white {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(252, 251, 248, 0.92) 0%, rgba(244, 240, 232, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(243, 239, 230, 0.94) 100%);
 }
 .scrim-light-sage {
   position: absolute;
   inset: 0;
-  background: linear-gradient(95deg, rgba(234, 239, 233, 0.82) 0%, rgba(234, 239, 233, 0.93) 48%, rgba(223, 231, 223, 0.96) 100%);
+  background: linear-gradient(95deg, rgba(231, 239, 234, 0.82) 0%, rgba(231, 239, 234, 0.93) 48%, rgba(218, 230, 223, 0.96) 100%);
 }
 .scrim-light-slate {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(237, 241, 245, 0.91) 0%, rgba(226, 232, 240, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(235, 240, 247, 0.91) 0%, rgba(220, 228, 240, 0.94) 100%);
 }
 .scrim-light-lavender {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(242, 240, 236, 0.91) 0%, rgba(231, 227, 220, 0.95) 100%);
+  background: linear-gradient(180deg, rgba(241, 239, 245, 0.91) 0%, rgba(228, 224, 236, 0.95) 100%);
 }
 
 /* Top Gold Route Progress Bar */
@@ -199,7 +207,7 @@ h1, h2, h3, h4, .font-legal {
   left: 0;
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, #E6C47A 0%, #C89B4B 100%);
+  background: linear-gradient(90deg, var(--accent-gold-light) 0%, var(--accent-gold) 100%);
   z-index: 9999;
   opacity: 0;
   pointer-events: none;
@@ -226,8 +234,6 @@ h1, h2, h3, h4, .font-legal {
 /* =====================================================================
    TACTILE & REALISTIC INTERACTIVE HOVER PHYSICS
    ===================================================================== */
-
-/* Shared Button Sheen Sweep */
 .btn-gold,
 .btn-brand,
 .btn-whatsapp {
@@ -244,19 +250,18 @@ h1, h2, h3, h4, .font-legal {
   left: -120%;
   width: 65%;
   height: 100%;
-  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.30) 50%, transparent 100%);
   transform: skewX(-20deg);
   transition: left 520ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-/* Gold Primary Button */
 .btn-gold {
-  background: linear-gradient(180deg, #EED08A 0%, var(--accent-gold-light) 100%);
+  background: linear-gradient(180deg, #F3D68E 0%, var(--accent-gold-light) 100%);
   color: #0E1726;
   font-weight: 700;
   border: 1px solid var(--accent-gold);
-  box-shadow: 0 4px 12px -4px rgba(14, 23, 38, 0.35);
+  box-shadow: 0 4px 14px -4px rgba(14, 23, 38, 0.35);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
               background 240ms ease,
               box-shadow 260ms ease,
@@ -264,13 +269,12 @@ h1, h2, h3, h4, .font-legal {
 }
 .btn-gold:active { transform: translateY(0) scale(0.985); }
 
-/* Brand Navy Button */
 .btn-brand {
   background: linear-gradient(180deg, #214170 0%, var(--brand-primary) 100%);
   color: #FFFFFF;
   font-weight: 700;
   border: 1px solid var(--brand-primary);
-  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.28);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
               background 240ms ease,
               box-shadow 260ms ease,
@@ -278,9 +282,8 @@ h1, h2, h3, h4, .font-legal {
 }
 .btn-brand:active { transform: translateY(0) scale(0.985); }
 
-/* WhatsApp Call & Message Buttons */
 .btn-whatsapp {
-  box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.32);
+  box-shadow: 0 4px 14px -4px rgba(5, 150, 105, 0.35);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 240ms ease,
               box-shadow 260ms ease,
@@ -288,12 +291,11 @@ h1, h2, h3, h4, .font-legal {
 }
 .btn-whatsapp:active { transform: translateY(0) scale(0.985); }
 
-/* Architectural Content Cards (Services, Cases, Blog, Reviews) */
 .min-card {
   position: relative;
   background-color: #FFFFFF;
   border: 1px solid var(--line-border);
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
               border-color 260ms ease,
@@ -314,7 +316,7 @@ h1, h2, h3, h4, .font-legal {
   pointer-events: none;
 }
 .min-card .card-media-zoom {
-  filter: contrast(1.03) saturate(0.96);
+  filter: contrast(1.04) saturate(0.97);
   transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
               filter 420ms ease;
   will-change: transform;
@@ -326,16 +328,14 @@ h1, h2, h3, h4, .font-legal {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Why Choose & Stat Highlight Chips */
 .hover-chip {
-  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 280ms ease,
               border-color 240ms ease,
               background-color 240ms ease;
 }
 
-/* Header Navigation Links with Animated Brass Underline */
 .nav-item-link {
   position: relative;
   transition: color 220ms ease, background-color 220ms ease;
@@ -358,7 +358,6 @@ h1, h2, h3, h4, .font-legal {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Mega Menu Cards */
 .mega-card {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 220ms ease,
@@ -369,7 +368,6 @@ h1, h2, h3, h4, .font-legal {
   transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Footer Links, Social Pills & Filters */
 .footer-link {
   transition: color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -390,13 +388,12 @@ h1, h2, h3, h4, .font-legal {
   transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
 }
 
-/* Desktop Hover States (Prevents Sticky Hover on Touch Devices) */
 @media (hover: hover) and (pointer: fine) {
   .btn-gold:hover {
-    background: linear-gradient(180deg, #F6DC9B 0%, #ECCB7B 100%);
+    background: linear-gradient(180deg, #F8DF9E 0%, #ECCB7B 100%);
     border-color: #D6A954;
     transform: translateY(-2px);
-    box-shadow: 0 14px 28px -8px rgba(200, 155, 75, 0.52);
+    box-shadow: 0 14px 28px -8px rgba(184, 135, 53, 0.55);
   }
   .btn-gold:hover::after,
   .btn-brand:hover::after,
@@ -407,7 +404,7 @@ h1, h2, h3, h4, .font-legal {
     background: linear-gradient(180deg, #173157 0%, #102340 100%);
     border-color: var(--accent-gold);
     transform: translateY(-2px);
-    box-shadow: 0 14px 28px -8px rgba(27, 54, 93, 0.45);
+    box-shadow: 0 14px 28px -8px rgba(22, 50, 91, 0.45);
   }
   .btn-whatsapp:hover {
     background-color: #047857;
@@ -418,14 +415,14 @@ h1, h2, h3, h4, .font-legal {
   .min-card:hover {
     transform: translateY(-6px);
     border-color: var(--accent-gold);
-    box-shadow: 0 24px 44px -16px rgba(11, 21, 38, 0.16), 0 6px 16px -4px rgba(200, 155, 75, 0.18);
+    box-shadow: 0 24px 44px -16px rgba(9, 20, 38, 0.17), 0 6px 16px -4px rgba(184, 135, 53, 0.20);
   }
   .min-card:hover::before {
     transform: scaleX(1);
   }
   .min-card:hover .card-media-zoom {
     transform: scale(1.065);
-    filter: contrast(1.07) saturate(1.02);
+    filter: contrast(1.08) saturate(1.03);
   }
   .min-card:hover .card-arrow {
     transform: translateX(6px);
@@ -433,11 +430,11 @@ h1, h2, h3, h4, .font-legal {
   .hover-chip:hover {
     transform: translateY(-5px);
     border-color: var(--accent-gold);
-    box-shadow: 0 16px 32px -12px rgba(11, 21, 38, 0.14);
+    box-shadow: 0 16px 32px -12px rgba(9, 20, 38, 0.14);
   }
   .nav-item-link:hover {
     color: var(--accent-gold-light);
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: rgba(255, 255, 255, 0.08);
   }
   .nav-item-link:hover::after {
     transform: scaleX(1);
@@ -446,7 +443,7 @@ h1, h2, h3, h4, .font-legal {
     background-color: #FAF7F0;
     border-color: var(--accent-gold);
     transform: translateY(-3px);
-    box-shadow: 0 12px 24px -10px rgba(11, 21, 38, 0.15);
+    box-shadow: 0 12px 24px -10px rgba(9, 20, 38, 0.15);
   }
   .mega-card:hover img {
     transform: scale(1.07);
@@ -464,16 +461,15 @@ h1, h2, h3, h4, .font-legal {
   .pill-filter:hover {
     transform: translateY(-2px);
     border-color: var(--brand-primary);
-    box-shadow: 0 8px 18px -6px rgba(27, 54, 93, 0.22);
+    box-shadow: 0 8px 18px -6px rgba(22, 50, 91, 0.22);
   }
   .faq-item:hover {
     border-color: var(--accent-gold);
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px -10px rgba(11, 21, 38, 0.12);
+    box-shadow: 0 10px 22px -10px rgba(9, 20, 38, 0.12);
   }
 }
 
-/* Live Status Pulse Dot for Always Open WhatsApp */
 @keyframes waLivePulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(163, 230, 53, 0.75); }
   50% { box-shadow: 0 0 0 6px rgba(163, 230, 53, 0); }
@@ -482,13 +478,12 @@ h1, h2, h3, h4, .font-legal {
   animation: waLivePulse 1.8s infinite;
 }
 
-/* Fast Shimmer Overlay while Video Player Initializes */
 @keyframes videoShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .video-shimmer-bg {
-  background: linear-gradient(110deg, #0B1526 25%, #162947 50%, #0B1526 75%);
+  background: linear-gradient(110deg, #091426 25%, #16325B 50%, #091426 75%);
   background-size: 200% 100%;
   animation: videoShimmer 1.4s ease-in-out infinite;
 }
@@ -501,7 +496,6 @@ h1, h2, h3, h4, .font-legal {
   pointer-events: none;
 }
 
-/* Solid Opaque Mega Menu */
 .mega-panel {
   display: none;
   position: absolute;
@@ -512,7 +506,7 @@ h1, h2, h3, h4, .font-legal {
   background-color: #FCFBF8;
   border-top: 2px solid var(--accent-gold);
   border-bottom: 1px solid #CBD5E1;
-  box-shadow: 0 20px 44px -16px rgba(11, 21, 38, 0.20);
+  box-shadow: 0 20px 44px -16px rgba(9, 20, 38, 0.20);
 }
 .mega-panel.is-open {
   display: block;
