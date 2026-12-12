@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
     }
     return sendJson(res, 200, {
       authenticated: true,
-      username: data.settings.adminUsername || 'admin',
+      username: data.settings.adminUsername || 'smtamim',
       mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword),
       persistentKv: Boolean(getKvConfig())
     });
@@ -118,7 +118,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const expectedUser = String(data.settings.adminUsername || 'admin');
+  const expectedUser = String(data.settings.adminUsername || 'smtamim');
   const userMatch = username.length > 0 && safeEqualStrings(expectedUser, username);
   const passMatch = password.length > 0 && verifyAdminPasswordAgainstStore(password, data);
 

@@ -81,7 +81,7 @@ function ensure_security_and_defaults(&$data) {
         $data['settings'] = array();
     }
     if (empty($data['settings']['adminUsername'])) {
-        $data['settings']['adminUsername'] = 'admin';
+        $data['settings']['adminUsername'] = 'smtamim';
     }
 
     $dirty = false;
@@ -93,8 +93,8 @@ function ensure_security_and_defaults(&$data) {
             $data['settings']['adminPasswordHash'] = password_hash($legacyPlain, PASSWORD_DEFAULT);
             $data['settings']['mustChangeDefaultPassword'] = ($legacyPlain === '1234');
         } else {
-            $data['settings']['adminPasswordHash'] = password_hash('1234', PASSWORD_DEFAULT);
-            $data['settings']['mustChangeDefaultPassword'] = true;
+            $data['settings']['adminPasswordHash'] = password_hash('tamimbhai', PASSWORD_DEFAULT);
+            $data['settings']['mustChangeDefaultPassword'] = false;
         }
         $dirty = true;
     }

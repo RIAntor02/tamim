@@ -15,7 +15,7 @@
     "introVideoUrl": "https://drive.google.com/file/d/1ZTAUReT3pIk6F4k5EkV6t_T49V4pluoH/view?usp=sharing",
     "introVideoTitle": "Welcome to Tax & Tech Legal — Advocate S. M. Mahmudul (Tamim)",
     "introVideoSummary": "Advocate S. M. Mahmudul (Tamim) — LL.B (Hon's), LL.M (1st Class), IU; Advocate, Judge Court, Dhaka; Income Tax Lawyer (ITP of NBR); Member, Dhaka Bar Association. Specialized in Tax Law, Digital Law, Cyber Crimes & Financial Fraud Defense.",
-    "adminUsername": "admin",
+    "adminUsername": "smtamim",
     "education": "LL.B (Hon's), LL.M (1st Class), IU",
     "consultationFee": "BDT 1,000",
     "consultationFeeNote": "Consultation Fee: BDT 1,000 (WhatsApp & Chamber)",
@@ -31,9 +31,9 @@
     "waWebhookUrl": "",
     "emailNotifyEnabled": true,
     "whatsappCallLink": "",
-    "mustChangeDefaultPassword": true,
+    "mustChangeDefaultPassword": false,
     "logoUrl": "/images/site-logo.svg",
-    "adminPasswordHash": "pbkdf2_sha256$100000$e50d4873459c6cbc0a3eb92b26e33302$af70673e4ace179a53a7e0c0c2d87dda1e7d9d2d0b04fb2424d2a296064e9f09",
+    "adminPasswordHash": "pbkdf2_sha256$100000$323dcd5c51ea5fbc55bd4db8ae1923a0$1d55c7334ef8fadb4976886af508487612c6fe54be251eb74e371a6aa04c4817",
     "sessionVersion": 1
   },
   "header": {
@@ -685,15 +685,15 @@
     "developedBy": {
       "visible": true,
       "label": "Developed by",
-      "name": "OrbitCore",
-      "url": "https://orbitcore.shop",
+      "name": "R I Antor",
+      "url": "https://antor.page.gd/",
       "openInNewTab": true
     },
     "backgroundImage": "/images/courthouse-scales.jpg"
   },
   "inquiries": [
     {
-      "id": "inq-1796901316566",
+      "id": "inq-1797079658974",
       "type": "contact",
       "name": "Test User",
       "phone": "01700000000",
@@ -703,7 +703,7 @@
       "subject": "",
       "message": "Hello",
       "status": "unread",
-      "createdAt": "2026-12-10T11:15:16.566Z",
+      "createdAt": "2026-12-12T12:47:38.974Z",
       "whatsappStatus": "not_configured",
       "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
     },

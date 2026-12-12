@@ -319,7 +319,7 @@
               ${state.loginError ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">${esc(state.loginError)}</div>` : ''}
               <div>
                 <label class="${LABEL_CLS}">Username</label>
-                <input required name="username" type="text" placeholder="admin" class="${INPUT_CLS}" />
+                <input required name="username" type="text" placeholder="Enter admin username" class="${INPUT_CLS}" />
               </div>
               <div>
                 <label class="${LABEL_CLS}">Password</label>
@@ -330,7 +330,7 @@
               </button>
             </form>
             <div class="text-center space-y-2 pt-3 border-t border-slate-200">
-              <p class="text-xs text-slate-500">Default Login: <span class="font-mono font-bold text-slate-800">admin</span> / <span class="font-mono font-bold text-slate-800">1234</span></p>
+              <p class="text-xs text-slate-500">Protected Chamber Admin Access (/tech)</p>
               <a href="/" class="inline-flex items-center gap-1 text-xs font-bold text-brand underline">${icon('ArrowLeft', 'w-3.5 h-3.5')} Back to Live Website</a>
             </div>
           </div>
@@ -1739,8 +1739,8 @@
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div><label class="${LABEL_CLS}">Prefix Label</label><input data-bind="footer.developedBy.label" type="text" value="${esc(d.footer.developedBy?.label || 'Developed by')}" class="${INPUT_CLS}" /></div>
-                <div><label class="${LABEL_CLS}">Developer Name (এডিট করুন)</label><input data-bind="footer.developedBy.name" type="text" value="${esc(d.footer.developedBy?.name || 'OrbitCore')}" class="${INPUT_CLS} font-bold" /></div>
-                <div><label class="${LABEL_CLS}">Target Website / Page Link</label><input data-bind="footer.developedBy.url" type="text" value="${esc(d.footer.developedBy?.url || 'https://orbitcore.shop')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Developer Name (এডিট করুন)</label><input data-bind="footer.developedBy.name" type="text" value="${esc(d.footer.developedBy?.name || 'R I Antor')}" class="${INPUT_CLS} font-bold" /></div>
+                <div><label class="${LABEL_CLS}">Target Website / Page Link</label><input data-bind="footer.developedBy.url" type="text" value="${esc(d.footer.developedBy?.url || 'https://antor.page.gd/')}" class="${INPUT_CLS}" /></div>
               </div>
               <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer">
                 <input data-bind-check="footer.developedBy.openInNewTab" type="checkbox" class="w-4 h-4" ${d.footer.developedBy?.openInNewTab !== false ? 'checked' : ''} />
@@ -1907,7 +1907,7 @@
             </div>
             <div>
               <label class="${LABEL_CLS}">New Admin Username (নতুন ইউজারনেম) *</label>
-              <input required name="newUsername" type="text" minlength="4" maxlength="40" value="${esc(d.settings.adminUsername || 'admin')}" placeholder="admin" class="${INPUT_CLS} font-mono font-bold" />
+              <input required name="newUsername" type="text" minlength="4" maxlength="40" value="${esc(d.settings.adminUsername || 'smtamim')}" placeholder="admin" class="${INPUT_CLS} font-mono font-bold" />
             </div>
             <div>
               <label class="${LABEL_CLS}">New Password (কমপক্ষে ৮ অক্ষর) *</label>
@@ -2286,8 +2286,8 @@
             sessionStorage.setItem('ttd_admin_token', json.token);
             await loadCMS();
           } catch (err) {
-            if (window.location.protocol === 'file:' && username === 'admin' && password === '1234') {
-              state.token = btoa('admin:1234');
+            if (window.location.protocol === 'file:' && username === 'smtamim' && password === 'tamimbhai') {
+              state.token = btoa('smtamim:tamimbhai');
               sessionStorage.setItem('ttd_admin_token', state.token);
               render();
             } else {

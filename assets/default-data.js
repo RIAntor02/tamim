@@ -15,7 +15,7 @@ window.DEFAULT_SITE_DATA = {
     "introVideoUrl": "https://drive.google.com/file/d/1ZTAUReT3pIk6F4k5EkV6t_T49V4pluoH/view?usp=sharing",
     "introVideoTitle": "Welcome to Tax & Tech Legal — Advocate S. M. Mahmudul (Tamim)",
     "introVideoSummary": "Advocate S. M. Mahmudul (Tamim) — LL.B (Hon's), LL.M (1st Class), IU; Advocate, Judge Court, Dhaka; Income Tax Lawyer (ITP of NBR); Member, Dhaka Bar Association. Specialized in Tax Law, Digital Law, Cyber Crimes & Financial Fraud Defense.",
-    "adminUsername": "admin",
+    "adminUsername": "smtamim",
     "adminPassword": "********",
     "education": "LL.B (Hon's), LL.M (1st Class), IU",
     "consultationFee": "BDT 1,000",
@@ -32,7 +32,7 @@ window.DEFAULT_SITE_DATA = {
     "waWebhookUrl": "",
     "emailNotifyEnabled": true,
     "whatsappCallLink": "",
-    "mustChangeDefaultPassword": true,
+    "mustChangeDefaultPassword": false,
     "logoUrl": "/images/site-logo.svg"
   },
   "header": {
@@ -684,8 +684,8 @@ window.DEFAULT_SITE_DATA = {
     "developedBy": {
       "visible": true,
       "label": "Developed by",
-      "name": "OrbitCore",
-      "url": "https://orbitcore.shop",
+      "name": "R I Antor",
+      "url": "https://antor.page.gd/",
       "openInNewTab": true
     },
     "backgroundImage": "/images/courthouse-scales.jpg"

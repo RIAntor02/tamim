@@ -1166,8 +1166,8 @@
     const f = state.data.footer || {};
     const waHref = f.socials?.whatsapp || getWaHref();
     const dev = f.developedBy || {
-      visible: true, label: 'Developed by', name: 'OrbitCore',
-      url: 'https://orbitcore.shop', openInNewTab: true
+      visible: true, label: 'Developed by', name: 'R I Antor',
+      url: 'https://antor.page.gd/', openInNewTab: true
     };
     const devUrl = String(dev.url || '').trim();
     const isExternalDev = /^https?:\/\//i.test(devUrl);
@@ -2352,12 +2352,12 @@
             </div>
             <div class="p-4 sm:p-5 space-y-4 bg-white max-h-[86vh] overflow-y-auto">
               ${isGDrive ? `
-                <div class="video-embed-frame rounded-xl border border-slate-200">
-                  <iframe
-                    src="${esc(toGoogleDriveEmbedUrl(vidUrl, true))}"
-                    title="${esc(s.introVideoTitle || 'Introduction Video')}"
-                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                    allowfullscreen></iframe>
+                <div id="modal-gdrive-frame" class="video-embed-frame rounded-xl border border-slate-200">
+                  <video id="modal-gdrive-native" poster="${esc(state.data.hero?.heroImage || '/images/hero-banner.jpg')}"
+                         controls autoplay playsinline webkit-playsinline preload="metadata"
+                         style="object-fit: contain; background: #000;">
+                    ${toGoogleDriveDirectUrls(vidUrl).map(u => `<source src="${esc(u)}" type="video/mp4" />`).join('')}
+                  </video>
                 </div>
               ` : isMp4 ? `
                 <div class="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
@@ -2638,6 +2638,7 @@
 
     const host = stage.querySelector('#scroll-video-player-host');
     if (!host) return;
+    const sectionEl = stage.querySelector('#featured-video-section') || host;
     const vidUrl = String(host.getAttribute('data-video-url') || '').trim();
     if (!vidUrl) return;
 
@@ -2646,7 +2647,6 @@
     const isYt = !isGDrive && isYouTubeUrl(vidUrl);
     const isFb = !isGDrive && !isYt && isFacebookVideoUrl(vidUrl);
 
-    // Detect mobile/touch viewports so Google Drive / Facebook embeds never glitch off-screen on phones
     const isMobileViewport = () => {
       try {
         return window.matchMedia('(max-width: 1023px)').matches || window.matchMedia('(pointer: coarse)').matches;
@@ -2655,70 +2655,39 @@
       }
     };
 
+    const posterUrl = state.data.hero?.heroImage || '/images/hero-banner.jpg';
+    const initialPosterHtml = host.innerHTML;
+
     let mounted = false;
     let nativeVideoEl = null;
     let iframeEl = null;
-    let isCurrentlyVisible = false;
+    let isSectionRevealed = false;
+    let driveFallbackTimer = null;
 
-    function mountPlayer(userInitiated = false) {
-      if (mounted) return;
-      // Ensure container has valid layout dimensions before mounting iframe on mobile
-      if (!userInitiated && (host.offsetWidth === 0 || host.offsetHeight === 0)) {
-        setTimeout(() => { if (!mounted && isCurrentlyVisible) mountPlayer(false); }, 180);
-        return;
+    function bindPosterTrigger() {
+      const triggerBtn = host.querySelector('#scroll-video-play-trigger');
+      if (triggerBtn) {
+        triggerBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          isSectionRevealed = true;
+          mountPlayer(true);
+        });
       }
-      mounted = true;
+    }
 
-      const posterUrl = state.data.hero?.heroImage || '/images/hero-banner.jpg';
-
-      if (isMp4) {
-        host.innerHTML = `
-          <video id="scroll-autoplay-native"
-                 src="${esc(vidUrl)}"
-                 poster="${esc(posterUrl)}"
-                 ${userInitiated ? '' : 'muted'}
-                 autoplay
-                 playsinline
-                 webkit-playsinline
-                 loop
-                 controls
-                 preload="metadata"
-                 style="object-fit: contain; background: #000;"></video>
-          <button type="button" id="scroll-video-mute-btn"
-                  class="absolute bottom-12 right-3 z-20 px-3 py-1.5 rounded-full bg-[#091426]/90 border border-white/35 text-white text-[11px] font-bold btn-brand">
-            ${esc(userInitiated ? t('muteVideo') : t('unmuteVideo'))}
-          </button>`;
-        nativeVideoEl = host.querySelector('#scroll-autoplay-native');
-        const muteBtn = host.querySelector('#scroll-video-mute-btn');
-        if (muteBtn && nativeVideoEl) {
-          muteBtn.addEventListener('click', () => {
-            nativeVideoEl.muted = !nativeVideoEl.muted;
-            if (!nativeVideoEl.muted) {
-              nativeVideoEl.volume = 1;
-              nativeVideoEl.play().catch(() => {});
-            }
-            muteBtn.textContent = nativeVideoEl.muted ? t('unmuteVideo') : t('muteVideo');
-          });
-        }
-        if (nativeVideoEl) {
-          const tryPlay = () => {
-            const p = nativeVideoEl.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                // Fallback to muted autoplay if mobile browser requires muted start
-                nativeVideoEl.muted = true;
-                if (muteBtn) muteBtn.textContent = t('unmuteVideo');
-                nativeVideoEl.play().catch(() => {});
-              });
-            }
-          };
-          nativeVideoEl.addEventListener('loadedmetadata', tryPlay, { once: true });
-          nativeVideoEl.addEventListener('canplay', tryPlay, { once: true });
-          tryPlay();
-        }
-        return;
+    function resetToPoster() {
+      if (driveFallbackTimer) {
+        clearTimeout(driveFallbackTimer);
+        driveFallbackTimer = null;
       }
+      mounted = false;
+      nativeVideoEl = null;
+      iframeEl = null;
+      host.innerHTML = initialPosterHtml;
+      bindPosterTrigger();
+    }
 
+    function mountIframePlayer(userInitiated = false) {
       let src = '';
       if (isGDrive) {
         src = toGoogleDriveEmbedUrl(vidUrl, true);
@@ -2735,7 +2704,7 @@
         src = toEmbedVideoUrl(vidUrl);
       }
 
-      // Mount clean, full-bleed 16:9 iframe directly (no blocking shimmer overlay on mobile!)
+      nativeVideoEl = null;
       host.innerHTML = `
         <iframe
           id="scroll-autoplay-iframe"
@@ -2748,36 +2717,141 @@
       iframeEl = host.querySelector('#scroll-autoplay-iframe');
       if (iframeEl && isYt) {
         iframeEl.addEventListener('load', () => {
-          try {
-            iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
-          } catch (_) {}
+          if (isSectionRevealed) {
+            try {
+              iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
+            } catch (_) {}
+          }
         }, { once: true });
       }
     }
 
-    // Immediate 1-tap play trigger on mobile & desktop poster
-    const triggerBtn = host.querySelector('#scroll-video-play-trigger');
-    if (triggerBtn) {
-      triggerBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        isCurrentlyVisible = true;
-        mountPlayer(true);
-      });
+    function mountNativeHtml5Player(sourceUrls, userInitiated = false, allowIframeFallback = false) {
+      const startMuted = !userInitiated;
+      const sourcesHtml = sourceUrls.map(u => `<source src="${esc(u)}" type="video/mp4" />`).join('');
+
+      host.innerHTML = `
+        <video id="scroll-autoplay-native"
+               poster="${esc(posterUrl)}"
+               ${startMuted ? 'muted' : ''}
+               autoplay
+               playsinline
+               webkit-playsinline
+               loop
+               controls
+               preload="metadata"
+               style="object-fit: contain; background: #000;">
+          ${sourcesHtml}
+        </video>
+        <button type="button" id="scroll-video-mute-btn"
+                class="absolute bottom-12 right-3 z-20 px-3 py-1.5 rounded-full bg-[#091426]/90 border border-white/35 text-white text-[11px] font-bold btn-brand shadow-md">
+          ${esc(startMuted ? t('unmuteVideo') : t('muteVideo'))}
+        </button>`;
+
+      iframeEl = null;
+      nativeVideoEl = host.querySelector('#scroll-autoplay-native');
+      const muteBtn = host.querySelector('#scroll-video-mute-btn');
+
+      if (muteBtn && nativeVideoEl) {
+        muteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          nativeVideoEl.muted = !nativeVideoEl.muted;
+          if (!nativeVideoEl.muted) {
+            nativeVideoEl.volume = 1;
+            nativeVideoEl.play().catch(() => {});
+          }
+          muteBtn.textContent = nativeVideoEl.muted ? t('unmuteVideo') : t('muteVideo');
+        });
+      }
+
+      if (nativeVideoEl) {
+        let streamReady = false;
+        const triggerNativePlay = () => {
+          if (!nativeVideoEl || !isSectionRevealed) return;
+          const p = nativeVideoEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              if (!nativeVideoEl) return;
+              nativeVideoEl.muted = true;
+              if (muteBtn) muteBtn.textContent = t('unmuteVideo');
+              nativeVideoEl.play().catch(() => {});
+            });
+          }
+        };
+
+        nativeVideoEl.addEventListener('loadeddata', () => {
+          streamReady = true;
+          if (driveFallbackTimer) {
+            clearTimeout(driveFallbackTimer);
+            driveFallbackTimer = null;
+          }
+          triggerNativePlay();
+        }, { once: true });
+
+        nativeVideoEl.addEventListener('canplay', triggerNativePlay, { once: true });
+
+        if (allowIframeFallback) {
+          const fallbackToIframe = () => {
+            if (!mounted || streamReady) return;
+            mountIframePlayer(userInitiated);
+          };
+          const sources = nativeVideoEl.querySelectorAll('source');
+          const lastSource = sources[sources.length - 1];
+          if (lastSource) {
+            lastSource.addEventListener('error', fallbackToIframe, { once: true });
+          }
+          driveFallbackTimer = setTimeout(() => {
+            if (!streamReady && nativeVideoEl && nativeVideoEl.readyState < 2) {
+              fallbackToIframe();
+            }
+          }, 3400);
+        }
+
+        triggerNativePlay();
+      }
     }
 
-    function onEnterViewport() {
-      isCurrentlyVisible = true;
-      if (!mounted) {
-        // On mobile phones, direct MP4 & YouTube autoplay muted cleanly in-viewport;
-        // Google Drive / Facebook embeds stay on crisp poster until tapped on mobile so they never render a broken black Drive box!
-        if (isMobileViewport() && (isGDrive || isFb)) {
+    function mountPlayer(userInitiated = false) {
+      if (mounted) return;
+      if (!userInitiated && (host.offsetWidth === 0 || host.offsetHeight === 0)) {
+        setTimeout(() => { if (!mounted && isSectionRevealed) mountPlayer(false); }, 160);
+        return;
+      }
+      mounted = true;
+
+      if (isMp4) {
+        mountNativeHtml5Player([vidUrl], userInitiated, false);
+        return;
+      }
+
+      // On mobile phones, use native HTML5 <video playsinline muted autoplay> via Google Drive direct stream URLs
+      // (with automatic iframe fallback) so mobile Safari/Chrome plays cleanly without iframe black-box glitches!
+      if (isGDrive && isMobileViewport()) {
+        const directUrls = toGoogleDriveDirectUrls(vidUrl);
+        if (directUrls.length) {
+          mountNativeHtml5Player(directUrls, userInitiated, true);
           return;
         }
+      }
+
+      mountIframePlayer(userInitiated);
+    }
+
+    function handleSectionEnter() {
+      isSectionRevealed = true;
+      if (!mounted) {
         mountPlayer(false);
         return;
       }
       if (nativeVideoEl) {
-        nativeVideoEl.play().catch(() => {});
+        const p = nativeVideoEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (!nativeVideoEl) return;
+            nativeVideoEl.muted = true;
+            nativeVideoEl.play().catch(() => {});
+          });
+        }
       } else if (iframeEl && isYt) {
         try {
           iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
@@ -2785,36 +2859,41 @@
       }
     }
 
-    function onLeaveViewport() {
-      isCurrentlyVisible = false;
+    function handleSectionLeave() {
+      isSectionRevealed = false;
+      if (!mounted) return;
       if (nativeVideoEl) {
         try { nativeVideoEl.pause(); } catch (_) {}
       } else if (iframeEl && isYt) {
         try {
           iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*');
         } catch (_) {}
+      } else if (iframeEl) {
+        // Google Drive & Facebook iframes cannot be paused via postMessage; cleanly reset to poster when user crosses out of section
+        resetToPoster();
       }
     }
 
+    bindPosterTrigger();
+
     if ('IntersectionObserver' in window) {
-      // Wait for initial route reveal paint before observing so mobile dimensions are 100% settled
       setTimeout(() => {
-        if (!document.body.contains(host)) return;
+        if (!document.body.contains(sectionEl)) return;
+        // Observe the entire #featured-video-section:
+        // Starts autoplay immediately when >= 20% of the section is revealed, and stops/pauses when user crosses out (< 20%)!
         window.__ttdVideoObserver = new IntersectionObserver((entries) => {
           entries.forEach(entry => {
-            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
-              onEnterViewport();
-            } else if (!entry.isIntersecting) {
-              onLeaveViewport();
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+              handleSectionEnter();
+            } else {
+              handleSectionLeave();
             }
           });
-        }, { threshold: [0, 0.3, 0.6] });
-        window.__ttdVideoObserver.observe(host);
-      }, 280);
+        }, { threshold: [0, 0.2, 0.5] });
+        window.__ttdVideoObserver.observe(sectionEl);
+      }, 240);
     } else {
-      if (!isMobileViewport() || isMp4 || isYt) {
-        mountPlayer(false);
-      }
+      handleSectionEnter();
     }
   }
 
@@ -2921,6 +3000,27 @@
     if (closeCall) closeCall.addEventListener('click', () => { state.callModalOpen = false; renderModalsOnly(); });
     const callBackdrop = mRoot.querySelector('#call-modal-backdrop');
     if (callBackdrop) callBackdrop.addEventListener('click', (e) => { if (e.target === callBackdrop) { state.callModalOpen = false; renderModalsOnly(); } });
+
+    const modalGdriveVid = mRoot.querySelector('#modal-gdrive-native');
+    if (modalGdriveVid) {
+      const vidUrl = String(state.data.settings?.introVideoUrl || '').trim();
+      const switchModalToIframe = () => {
+        const box = mRoot.querySelector('#modal-gdrive-frame');
+        if (box && !box.querySelector('iframe')) {
+          box.innerHTML = `<iframe src="${esc(toGoogleDriveEmbedUrl(vidUrl, true))}" title="Introduction Video" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        }
+      };
+      let loadedOk = false;
+      modalGdriveVid.addEventListener('loadeddata', () => { loadedOk = true; }, { once: true });
+      const sources = modalGdriveVid.querySelectorAll('source');
+      const lastSrc = sources[sources.length - 1];
+      if (lastSrc) lastSrc.addEventListener('error', switchModalToIframe, { once: true });
+      setTimeout(() => { if (!loadedOk && modalGdriveVid.readyState < 2) switchModalToIframe(); }, 3500);
+      modalGdriveVid.play().catch(() => {
+        modalGdriveVid.muted = true;
+        modalGdriveVid.play().catch(() => {});
+      });
+    }
 
     const closeVideo = mRoot.querySelector('#close-video-btn');
     if (closeVideo) closeVideo.addEventListener('click', () => { state.videoOpen = false; renderModalsOnly(); });

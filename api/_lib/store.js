@@ -102,7 +102,7 @@ function ensureSecurityAndDefaults(data) {
   if (process.env.ADMIN_USERNAME && process.env.ADMIN_USERNAME.trim()) {
     data.settings.adminUsername = process.env.ADMIN_USERNAME.trim();
   } else if (!data.settings.adminUsername) {
-    data.settings.adminUsername = 'admin';
+    data.settings.adminUsername = 'smtamim';
     dirty = true;
   }
 
@@ -120,7 +120,7 @@ function ensureSecurityAndDefaults(data) {
   const legacyPlain = typeof data.settings.adminPassword === 'string' ? data.settings.adminPassword : '';
 
   if (!hasValidScrypt) {
-    const seed = (legacyPlain && legacyPlain !== '********') ? legacyPlain : '1234';
+    const seed = (legacyPlain && legacyPlain !== '********') ? legacyPlain : 'tamimbhai';
     data.settings.adminPasswordHash = hashPasswordScrypt(seed);
     data.settings.mustChangeDefaultPassword = (seed === '1234' && !process.env.ADMIN_PASSWORD);
     dirty = true;

@@ -27,7 +27,7 @@ if ($action === 'check') {
     }
     json_response(array(
         'authenticated' => true,
-        'username' => isset($data['settings']['adminUsername']) ? $data['settings']['adminUsername'] : 'admin',
+        'username' => isset($data['settings']['adminUsername']) ? $data['settings']['adminUsername'] : 'smtamim',
         'mustChangeDefaultPassword' => !empty($data['settings']['mustChangeDefaultPassword'])
     ), 200);
 }
@@ -101,7 +101,7 @@ if (!$rl['allowed']) {
     ), 429);
 }
 
-$expectedUser = isset($data['settings']['adminUsername']) ? (string)$data['settings']['adminUsername'] : 'admin';
+$expectedUser = isset($data['settings']['adminUsername']) ? (string)$data['settings']['adminUsername'] : 'smtamim';
 $storedHash   = isset($data['settings']['adminPasswordHash']) ? (string)$data['settings']['adminPasswordHash'] : '';
 
 $userMatch = ($username !== '' && hash_equals($expectedUser, $username));
