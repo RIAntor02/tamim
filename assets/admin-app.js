@@ -39,6 +39,49 @@
     }
   };
 
+  function getStoredGitHubCfg() {
+    try {
+      const raw = localStorage.getItem('ttd_github_sync_cfg');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            repo: String(parsed.repo || '').trim(),
+            branch: String(parsed.branch || 'main').trim() || 'main',
+            token: String(parsed.token || '').trim()
+          };
+        }
+      }
+    } catch (_) {}
+    return { repo: '', branch: 'main', token: '' };
+  }
+
+  function saveStoredGitHubCfg(cfg) {
+    try {
+      localStorage.setItem('ttd_github_sync_cfg', JSON.stringify({
+        repo: String(cfg.repo || '').trim(),
+        branch: String(cfg.branch || 'main').trim() || 'main',
+        token: String(cfg.token || '').trim()
+      }));
+    } catch (_) {}
+  }
+
+  function buildAdminHeaders(extra = {}) {
+    const h = Object.assign({}, extra);
+    if (state.token) h['X-Admin-Auth'] = state.token;
+    const gh = getStoredGitHubCfg();
+    if (gh.repo) h['X-GitHub-Repo'] = gh.repo;
+    if (gh.branch) h['X-GitHub-Branch'] = gh.branch;
+    if (gh.token) h['X-GitHub-Token'] = gh.token;
+    return h;
+  }
+
+  function isPermanentSyncActive() {
+    const p = (state.data && state.data._persistence) || {};
+    const gh = getStoredGitHubCfg();
+    return Boolean(p.kvConfigured || p.githubConfigured || (gh.repo && gh.token));
+  }
+
   async function fetchUpdaterInfo() {
     if (!state.token) return;
     state.updaterLoading = true;
@@ -101,7 +144,7 @@
 
   async function loadCMS() {
     try {
-      const headers = state.token ? { 'X-Admin-Auth': state.token } : {};
+      const headers = buildAdminHeaders();
       const res = await fetch('/api/cms.php?t=' + Date.now(), { headers, cache: 'no-store' });
       if (res.ok) {
         const json = await res.json();
@@ -134,7 +177,7 @@
       const payload = Object.assign({}, state.data, { _authToken: state.token });
       const res = await fetch('/api/cms.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
+        headers: buildAdminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
       });
       const json = await res.json();
@@ -144,6 +187,7 @@
         sessionStorage.setItem('ttd_admin_token', json.token);
       }
       if (json.data) state.data = json.data;
+      try { localStorage.setItem('ttd_local_cms_fallback', JSON.stringify(state.data)); } catch (_) {}
       state.dirty = false;
       window.__TTD_LOGO_URL = state.data.settings?.logoUrl || '/images/site-logo.svg';
     if (window.applyLegalTheme) window.applyLegalTheme(state.data.settings?.accentTheme || 'editorial-gold');
@@ -178,10 +222,7 @@
     try {
       const res = await fetch('/api/export-site-zip.php?t=' + Date.now(), {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Auth': state.token
-        },
+        headers: buildAdminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           _authToken: state.token,
           snapshot: state.data
@@ -226,7 +267,7 @@
     try {
       const res = await fetch('/api/upload.php', {
         method: 'POST',
-        headers: { 'X-Admin-Auth': state.token },
+        headers: buildAdminHeaders(),
         body: fd
       });
       const json = await res.json();
@@ -1817,6 +1858,62 @@
           </div>
         </div>
 
+        <!-- GITHUB + VERCEL PERMANENT AUTO-SYNC -->
+        ${(() => {
+          const p = d._persistence || {};
+          const storedGh = getStoredGitHubCfg();
+          const activeRepo = p.githubRepo || storedGh.repo || '';
+          const activeBranch = p.githubBranch || storedGh.branch || 'main';
+          const isEnvSynced = Boolean(p.githubConfigured && p.githubSource === 'vercel_env');
+          const isSynced = isPermanentSyncActive();
+          return `
+            <div id="github-vercel-sync-card" class="${CARD_CLS} space-y-4 border-2 ${isSynced ? 'border-emerald-300 bg-gradient-to-br from-emerald-50/60 via-white to-slate-50' : 'border-amber-300 bg-gradient-to-br from-amber-50/70 via-white to-slate-50'}">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                <div>
+                  <h3 class="font-legal text-lg font-bold text-slate-900 flex items-center gap-2">
+                    ${icon('Globe', 'w-5 h-5 text-brand')} GitHub + Vercel Permanent Storage (পরিবর্তন স্থায়ী করার সিস্টেম)
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Vercel সার্ভারলেস হোস্টিংয়ে আপনার সব পরিবর্তন (টেক্সট, ছবি, লোগো, GA4, Meta Pixel, পাসওয়ার্ড) যেন কখনো হারিয়ে না যায় এবং সরাসরি আপনার GitHub রিপোজিটরিতে স্থায়ীভাবে সেভ হয়, সেজন্য নিচের GitHub Sync চালু রাখুন।
+                  </p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${isSynced ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
+                  ${isEnvSynced ? 'Vercel Env GitHub Sync Active ✓' : (isSynced ? 'GitHub Auto-Sync Active ✓' : 'Action Needed: Connect GitHub')}
+                </span>
+              </div>
+
+              ${isEnvSynced ? `
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-semibold">
+                  ✓ আপনার Vercel Environment Variables থেকে <strong>${esc(activeRepo)}</strong> (<code>${esc(activeBranch)}</code>) রিপোজিটরি যুক্ত আছে। এখন যেকোনো পরিবর্তন সেভ করলে অটোমেটিক GitHub-এ কমিট ও Vercel-এ স্থায়ীভাবে সেভ হবে।
+                </div>
+              ` : `
+                <form id="github-sync-form" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+                  <div class="md:col-span-4">
+                    <label class="${LABEL_CLS}">GitHub Repository (username/repo) *</label>
+                    <input required name="ghRepo" type="text" value="${esc(activeRepo)}" placeholder="e.g. riaantor/tax-and-tech-legal" class="${INPUT_CLS} font-mono text-xs bg-white" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="${LABEL_CLS}">Branch *</label>
+                    <input required name="ghBranch" type="text" value="${esc(activeBranch)}" placeholder="main" class="${INPUT_CLS} font-mono text-xs bg-white" />
+                  </div>
+                  <div class="md:col-span-4">
+                    <label class="${LABEL_CLS}">GitHub Personal Access Token (Contents: Read &amp; Write) *</label>
+                    <input required name="ghToken" type="password" value="${esc(storedGh.token)}" placeholder="ghp_xxxxxxxxxxxx বা github_pat_..." class="${INPUT_CLS} font-mono text-xs bg-white" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <button type="submit" id="save-gh-sync-btn" class="w-full btn-brand py-2.5 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5">
+                      ${icon('CheckCircle2', 'w-4 h-4 text-gold-light')} <span>Save &amp; Sync</span>
+                    </button>
+                  </div>
+                </form>
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  <strong>টিপস:</strong> স্থায়ীভাবে সব ডিভাইসে চালু রাখতে Vercel Project &rarr; <strong>Settings &rarr; Environment Variables</strong>-এ <code>GITHUB_TOKEN</code>, <code>GITHUB_REPO</code> (<code>username/repo</code>) এবং <code>GITHUB_BRANCH</code> (<code>main</code>) যোগ করে Redeploy দিন।
+                </p>
+              `}
+            </div>
+          `;
+        })()}
+
         <!-- WEBSITE LOGO & FAVICON SETTINGS -->
         <div class="${CARD_CLS} space-y-4 border-2 border-amber-200 bg-gradient-to-br from-amber-50/40 via-white to-slate-50">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -2361,7 +2458,11 @@
               <h2 class="font-legal text-lg sm:text-xl font-bold text-slate-900">${esc((menu.find(m => m.id === state.activeTab) || {}).label || 'Admin')}</h2>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+              <button type="button" data-jump-github-sync class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${isPermanentSyncActive() ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}">
+                <span class="w-2 h-2 rounded-full ${isPermanentSyncActive() ? 'bg-emerald-600' : 'bg-amber-500 animate-pulse'}"></span>
+                ${isPermanentSyncActive() ? 'GitHub/Cloud Sync: Active ✓' : 'Setup Permanent GitHub Sync'}
+              </button>
               <span id="dirty-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${state.dirty ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                 <span class="w-2 h-2 rounded-full ${state.dirty ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
                 ${state.dirty ? 'Unsaved Changes' : 'All Saved'}
@@ -2580,7 +2681,54 @@
       });
     });
 
-            document.querySelectorAll('[data-jump-password]').forEach(btn => {
+            document.querySelectorAll('[data-jump-github-sync]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = 'settings';
+        render();
+        setTimeout(() => {
+          const el = document.getElementById('github-vercel-sync-card');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      });
+    });
+
+    const ghSyncForm = document.getElementById('github-sync-form');
+    if (ghSyncForm) {
+      ghSyncForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(ghSyncForm);
+        const repo = String(fd.get('ghRepo') || '').trim();
+        const branch = String(fd.get('ghBranch') || 'main').trim() || 'main';
+        const token = String(fd.get('ghToken') || '').trim();
+        saveStoredGitHubCfg({ repo, branch, token });
+
+        const btn = document.getElementById('save-gh-sync-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
+        try {
+          const res = await fetch('/api/cms.php', {
+            method: 'POST',
+            headers: buildAdminHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ _authToken: state.token, _action: 'test_github' })
+          });
+          const json = await res.json();
+          if (!res.ok || !json.ok) {
+            throw new Error(json.error || 'GitHub sync verification failed');
+          }
+          if (!state.data._persistence) state.data._persistence = {};
+          state.data._persistence.githubConfigured = true;
+          state.data._persistence.githubRepo = json.repo || repo;
+          state.data._persistence.githubBranch = json.branch || branch;
+          showToast(json.message || 'GitHub রিপোজিটরির সাথে স্থায়ীভাবে সিঙ্ক হয়েছে!');
+          render();
+        } catch (err) {
+          showToast('GitHub Sync Error: ' + (err.message || 'Check Repo & Token'), true);
+        } finally {
+          if (btn) { btn.disabled = false; }
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-jump-password]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeTab = 'settings';
         render();
@@ -2695,7 +2843,7 @@
         try {
           const res = await fetch('/api/auth.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Admin-Auth': state.token },
+            headers: buildAdminHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
               action: 'change_credentials',
               _authToken: state.token,

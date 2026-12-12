@@ -1,6 +1,6 @@
 {
   "name": "tax-and-tech-legal",
-  "version": "22.0.0",
+  "version": "23.0.0",
   "private": true,
   "description": "Tax & Tech Legal \u2014 Bilingual Chambers Website & Serverless CMS (Vercel + Hosting Ready)",
   "engines": {

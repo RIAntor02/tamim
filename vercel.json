@@ -5,7 +5,7 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 30,
-      "includeFiles": "{api/_data/**,api/_php/**,assets/**,images/**,index.html,tech/**,favicon.ico,favicon.svg,package.json,vercel.json,README-HOSTING.txt}"
+      "includeFiles": "{api/_data/**,api/_php/**,assets/**,images/**,uploads/**,index.html,tech/**,favicon.ico,favicon.svg,package.json,vercel.json,README-HOSTING.txt}"
     }
   },
   "headers": [
@@ -35,6 +35,7 @@
     { "source": "/favicon.ico", "destination": "/api/favicon" },
     { "source": "/favicon.svg", "destination": "/api/favicon" },
     { "source": "/apple-touch-icon.png", "destination": "/api/favicon" },
+    { "source": "/uploads/:file", "destination": "/api/media?file=:file" },
     { "source": "/data/:path*", "destination": "/api/forbidden" },
     { "source": "/api/auth.php", "destination": "/api/auth" },
     { "source": "/api/cms.php", "destination": "/api/cms" },

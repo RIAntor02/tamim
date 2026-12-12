@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { error: 'Name and phone number are required.' });
   }
 
-  const current = await readSiteData();
+  const current = await readSiteData(req);
   if (!Array.isArray(current.inquiries)) current.inquiries = [];
 
   const newInquiry = {
@@ -54,7 +54,7 @@ module.exports = async function handler(req, res) {
   newInquiry.whatsappDetail = waResult.detail;
 
   current.inquiries.unshift(newInquiry);
-  await writeSiteData(current);
+  await writeSiteData(current, req);
 
   return sendJson(res, 200, {
     success: true,

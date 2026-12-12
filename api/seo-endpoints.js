@@ -5,20 +5,20 @@ function escapeXml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+    .split('"').join('&quot;')
     .replace(/'/g, '&apos;');
 }
 
 module.exports = async function handler(req, res) {
   const type = String((req.query && req.query.type) || 'sitemap').toLowerCase().trim();
-  const data = await readSiteData();
+  const data = await readSiteData(req);
   const s = data.settings || {};
   const seo = data.seo || getDefaultSeoConfig();
 
   const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
   const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
   const detectedOrigin = `${proto}://${host}`;
-  const baseUrl = (seo.canonicalBaseUrl && /^https?:\/\//i.test(seo.canonicalBaseUrl.trim()))
+  const baseUrl = (seo.canonicalBaseUrl && new RegExp('^https?://', 'i').test(seo.canonicalBaseUrl.trim()))
     ? seo.canonicalBaseUrl.trim().replace(/\/+$/, '')
     : detectedOrigin;
 
@@ -94,7 +94,6 @@ module.exports = async function handler(req, res) {
     return res.end(out.join('\n') + '\n');
   }
 
-  // XML Sitemap
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');

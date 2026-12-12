@@ -4,7 +4,7 @@ const { readSiteData } = require('./_lib/store');
 
 module.exports = async function handler(req, res) {
   try {
-    const data = await readSiteData();
+    const data = await readSiteData(req);
     const logoUrl = String((data && data.settings && data.settings.logoUrl) || '').trim();
 
     if (logoUrl.startsWith('data:image/')) {
@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    if (/^https?:\/\//i.test(logoUrl)) {
+    if (new RegExp('^https?://', 'i').test(logoUrl)) {
       res.statusCode = 302;
       res.setHeader('Location', logoUrl);
       return res.end();

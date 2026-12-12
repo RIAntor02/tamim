@@ -1,20 +1,17 @@
-========================================================================
-  TAX & TECH LEGAL (V22 — ADMIN CREDENTIALS, R I ANTOR & SMART AUTOPLAY)
-========================================================================
+# Tax & Tech Legal — Chambers Website & Serverless CMS (GitHub + Vercel Ready)
 
-এই V22 সংস্করণে যা যা আপডেট করা হয়েছে:
-1. অ্যাডমিন প্যানেল রুট ও লগইন তথ্য (/tech):
-   - Admin Route: /tech (আগের মতোই অপরিবর্তিত)
-   - Admin Username: smtamim
-   - Admin Password: tamimbhai
-   - লগইন করার পর /tech -> Theme & Settings থেকে যেকোনো সময় পাসওয়ার্ড পরিবর্তন
-     করতে পারবেন।
-2. ফুটার ক্রেডিট আপডেট:
-   - Developed by: R I Antor (https://antor.page.gd/)
-3. স্মার্ট সেকশন অটো-প্লে (Desktop 20% Reveal + Mobile Native Optimization):
-   - ডেস্কটপ ও মোবাইলে ভিডিও সেকশনটি স্ক্রিনে ২০% রিভিল হওয়া মাত্রই ভিডিও
-     অটো-প্লে শুরু হবে এবং সেকশনটি ক্রস করে চলে গেলে অটো-প্লে বন্ধ হয়ে যাবে।
-   - মোবাইলে কোনো কালো বক্স বা আইফ্রেম ত্রুটি এড়াতে Google Drive ও MP4 ভিডিওর
-     জন্য নেটিভ HTML5 ইনলাইন প্লেয়ার (playsinline + অটো আইফ্রেম ফলব্যাকসহ)
-     যুক্ত করা হয়েছে।
-========================================================================
+Full-featured bilingual (**English / বাংলা**) legal & income tax chambers web application for **Advocate S. M. Mahmudul (Tamim)**, engineered for seamless GitHub + Vercel deployment as well as traditional PHP hosting.
+
+## Key Features
+- **Full-Screen Hero & Balanced Editorial Sections**: Responsive `100vh` Hero section with proportional chamber sections, smart 20%-reveal video autoplay on desktop, and mobile-optimized inline video playback.
+- **Permanent GitHub + Vercel Sync**: All edits made in `/tech` (pages, blog posts, services, logo, GA4 tag, Meta Pixel, SEO/GEO settings, and admin credentials) can sync directly to `data/site-data.json` and `uploads/` in your GitHub repository so changes persist across Vercel cold starts and redeployments.
+- **One-Click Full Live Site ZIP Export & Safe ZIP Updater**: Export the entire live website (including all edits and uploaded media) as a portable `.zip` archive anytime.
+- **Technical SEO, Bilingual `hreflang`, GEO (`/llms.txt`) & Analytics**: Dynamic `/sitemap.xml`, `/robots.txt`, `/llms.txt`, JSON-LD `@graph` schema, GA4, Meta Pixel, GTM, and Search Console verification.
+
+## GitHub + Vercel Deployment & Permanent Storage Setup
+1. Extract and push all files to your GitHub repository (`main` branch) and import the repository in Vercel.
+2. Open `https://your-domain.vercel.app/tech` and log in (`smtamim` / `tamimbhai`).
+3. To make all `/tech` edits persist permanently in GitHub automatically, add these Environment Variables in **Vercel Project Settings -> Environment Variables** (or configure them in `/tech` -> **Theme & Settings**):
+   - `GITHUB_TOKEN`: GitHub Personal Access Token with **Contents: Read and write** permission
+   - `GITHUB_REPO`: `your-username/your-repo-name`
+   - `GITHUB_BRANCH`: `main`

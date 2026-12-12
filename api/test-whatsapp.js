@@ -12,7 +12,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
   const body = await parseJsonBody(req);
-  const current = await readSiteData();
+  const current = await readSiteData(req);
   const token = getAdminTokenFromRequest(req, body);
 
   if (!verifyAdminToken(token, current)) {

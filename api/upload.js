@@ -4,7 +4,9 @@ const {
   readSiteData,
   verifyAdminToken,
   getAdminTokenFromRequest,
-  sendJson
+  sendJson,
+  getGitHubConfig,
+  putGitHubFile
 } = require('./_lib/store');
 
 const MIME_MAP = {
@@ -75,7 +77,7 @@ module.exports = async function handler(req, res) {
   const tokenPart = parts.find((p) => p.name === 'token');
   const token = getAdminTokenFromRequest(req) || (tokenPart ? tokenPart.data.toString('utf8').trim() : '');
 
-  const current = await readSiteData();
+  const current = await readSiteData(req);
   if (!verifyAdminToken(token, current)) {
     return sendJson(res, 401, { error: 'Unauthorized — please login again' });
   }
@@ -92,12 +94,29 @@ module.exports = async function handler(req, res) {
   }
 
   const isVideo = mime.startsWith('video/');
+  const safeName = `${isVideo ? 'video' : 'upload'}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
 
-  // 1. If Vercel Blob token is configured, upload directly to Vercel Blob CDN
+  const gh = getGitHubConfig(req);
+  if (gh && gh.token && gh.repo) {
+    const ghUpload = await putGitHubFile(
+      `uploads/${safeName}`,
+      filePart.data,
+      `chore(media): upload ${safeName} from /tech admin panel`,
+      req
+    );
+    if (ghUpload.ok) {
+      return sendJson(res, 200, {
+        success: true,
+        type: isVideo ? 'video' : 'image',
+        url: `/uploads/${safeName}`,
+        storage: 'github'
+      });
+    }
+  }
+
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     try {
-      const blobName = `${isVideo ? 'video' : 'logo-media'}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
-      const blobRes = await fetch(`https://blob.vercel-storage.com/${blobName}`, {
+      const blobRes = await fetch(`https://blob.vercel-storage.com/${safeName}`, {
         method: 'PUT',
         headers: {
           Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
@@ -112,22 +131,23 @@ module.exports = async function handler(req, res) {
           return sendJson(res, 200, {
             success: true,
             type: isVideo ? 'video' : 'image',
-            url: blobJson.url
+            url: blobJson.url,
+            storage: 'blob'
           });
         }
       }
     } catch (_) {}
   }
 
-  // 2. Otherwise embed clean Data URI (works 100% natively on Vercel without external storage!)
   if (filePart.data.length > 1.8 * 1024 * 1024) {
-    return sendJson(res, 400, { error: 'Please upload an image under 1.8MB (or connect Vercel Blob / paste an image URL).' });
+    return sendJson(res, 400, { error: 'Please upload an image under 1.8MB (or enable GitHub Sync / Vercel Blob).' });
   }
 
   const dataUrl = `data:${mime};base64,${filePart.data.toString('base64')}`;
   return sendJson(res, 200, {
     success: true,
     type: isVideo ? 'video' : 'image',
-    url: dataUrl
+    url: dataUrl,
+    storage: 'inline'
   });
 };

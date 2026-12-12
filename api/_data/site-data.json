@@ -693,6 +693,36 @@
   },
   "inquiries": [
     {
+      "id": "inq-1797080626575",
+      "type": "contact",
+      "name": "Test User",
+      "phone": "01700000000",
+      "email": "",
+      "service": "General Legal Inquiry",
+      "preferredDate": "",
+      "subject": "",
+      "message": "Hello",
+      "status": "unread",
+      "createdAt": "2026-12-12T13:03:46.575Z",
+      "whatsappStatus": "not_configured",
+      "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
+    },
+    {
+      "id": "inq-1797079697429",
+      "type": "contact",
+      "name": "Test User",
+      "phone": "01700000000",
+      "email": "",
+      "service": "General Legal Inquiry",
+      "preferredDate": "",
+      "subject": "",
+      "message": "Hello",
+      "status": "unread",
+      "createdAt": "2026-12-12T12:48:17.429Z",
+      "whatsappStatus": "not_configured",
+      "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
+    },
+    {
       "id": "inq-1797079658974",
       "type": "contact",
       "name": "Test User",

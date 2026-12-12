@@ -12,7 +12,8 @@ const {
   verifyAdminPasswordAgainstStore,
   sendJson,
   parseJsonBody,
-  getKvConfig
+  getKvConfig,
+  getGitHubConfig
 } = require('./_lib/store');
 
 module.exports = async function handler(req, res) {
@@ -22,13 +23,13 @@ module.exports = async function handler(req, res) {
 
   const body = await parseJsonBody(req);
   const action = String(body.action || 'login').trim();
-  const data = await readSiteData();
+  const data = await readSiteData(req);
 
   if (action === 'logout') {
     const token = getAdminTokenFromRequest(req, body);
     if (token && verifyAdminToken(token, data)) {
       data.settings.sessionVersion = (Number(data.settings.sessionVersion) || 1) + 1;
-      await writeSiteData(data);
+      await writeSiteData(data, req);
     }
     return sendJson(res, 200, { success: true });
   }
@@ -38,11 +39,15 @@ module.exports = async function handler(req, res) {
     if (!verifyAdminToken(token, data)) {
       return sendJson(res, 401, { authenticated: false });
     }
+    const gh = getGitHubConfig(req);
     return sendJson(res, 200, {
       authenticated: true,
       username: data.settings.adminUsername || 'smtamim',
       mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword),
-      persistentKv: Boolean(getKvConfig())
+      persistentKv: Boolean(getKvConfig()),
+      githubSync: Boolean(gh && gh.token && gh.repo),
+      githubSource: gh ? gh.source : '',
+      githubRepo: gh ? gh.repo : ''
     });
   }
 
@@ -84,13 +89,14 @@ module.exports = async function handler(req, res) {
     data.settings.sessionVersion = (Number(data.settings.sessionVersion) || 1) + 1;
     delete data.settings.adminPassword;
 
-    const ok = await writeSiteData(data);
+    const ok = await writeSiteData(data, req);
     if (!ok) {
       return sendJson(res, 500, { error: 'সার্ভারে নতুন ইউজারনেম ও পাসওয়ার্ড সেভ করা যায়নি।' });
     }
 
     const newToken = createAdminSession(newUsername, data);
-    const hasPersistentStore = Boolean(getKvConfig() || process.env.GITHUB_TOKEN);
+    const gh = getGitHubConfig(req);
+    const hasPersistentStore = Boolean(getKvConfig() || (gh && gh.token && gh.repo));
 
     return sendJson(res, 200, {
       success: true,
@@ -98,12 +104,11 @@ module.exports = async function handler(req, res) {
       username: newUsername,
       mustChangeDefaultPassword: Boolean(data.settings.mustChangeDefaultPassword),
       message: hasPersistentStore
-        ? 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড স্থায়ীভাবে আপডেট হয়েছে!'
-        : 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড আপডেট হয়েছে! (স্থায়ী ব্যাকআপের জন্য Download Full Site .zip করে রাখুন)'
+        ? 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড স্থায়ীভাবে সেভ হয়েছে!'
+        : 'অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড আপডেট হয়েছে! (স্থায়ী রাখতে Theme & Settings-এ GitHub Sync অন করুন)'
     });
   }
 
-  // Login flow with Brute-Force Protection
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
 

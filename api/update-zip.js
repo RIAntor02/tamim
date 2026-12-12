@@ -60,7 +60,7 @@ function extractSiteDataFromZipBuffer(zipBuf) {
 }
 
 module.exports = async function handler(req, res) {
-  const current = await readSiteData();
+  const current = await readSiteData(req);
 
   if (req.method === 'GET') {
     const token = getAdminTokenFromRequest(req);
@@ -113,7 +113,7 @@ module.exports = async function handler(req, res) {
   if (incomingData && typeof incomingData === 'object') {
     finalData = mergeNewKeysOnly(current, incomingData, '', adaptedKeys);
     ensureSecurityAndDefaults(finalData);
-    await writeSiteData(finalData);
+    await writeSiteData(finalData, req);
   }
 
   return sendJson(res, 200, {

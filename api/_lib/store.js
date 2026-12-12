@@ -116,7 +116,8 @@ function ensureSecurityAndDefaults(data) {
     dirty = true;
   }
 
-  const hasValidScrypt = typeof data.settings.adminPasswordHash === 'string' && (data.settings.adminPasswordHash.startsWith('pbkdf2_sha256$') || data.settings.adminPasswordHash.startsWith('scrypt$'));
+  const hasValidScrypt = typeof data.settings.adminPasswordHash === 'string' &&
+    (data.settings.adminPasswordHash.startsWith('pbkdf2_sha256$') || data.settings.adminPasswordHash.startsWith('scrypt$'));
   const legacyPlain = typeof data.settings.adminPassword === 'string' ? data.settings.adminPassword : '';
 
   if (!hasValidScrypt) {
@@ -169,6 +170,47 @@ function getKvConfig() {
   return null;
 }
 
+function normalizeRepoSlug(rawRepo) {
+  const cleaned = String(rawRepo || '')
+    .trim()
+    .replace(new RegExp('^https?://github\\.com/', 'i'), '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  const parts = cleaned.split('/').filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]}/${parts[1]}`;
+  }
+  return '';
+}
+
+function getGitHubConfig(req = null) {
+  const h = (req && req.headers) || {};
+  const envToken = String(process.env.GITHUB_TOKEN || '').trim();
+  const envRepo = normalizeRepoSlug(process.env.GITHUB_REPO || '');
+  const envBranch = String(process.env.GITHUB_BRANCH || 'main').trim() || 'main';
+
+  const hdrToken = String(h['x-github-token'] || '').trim();
+  const hdrRepo = normalizeRepoSlug(h['x-github-repo'] || '');
+  const hdrBranch = String(h['x-github-branch'] || '').trim();
+
+  const token = envToken || hdrToken;
+  const repo = envRepo || hdrRepo;
+  const branch = (envRepo ? envBranch : (hdrBranch || envBranch)) || 'main';
+
+  if (token && repo) {
+    return {
+      token,
+      repo,
+      branch,
+      source: (envToken && envRepo) ? 'vercel_env' : 'admin_panel'
+    };
+  }
+  if (repo) {
+    return { token: '', repo, branch, source: 'public_repo' };
+  }
+  return null;
+}
+
 async function kvGet(key) {
   const kv = getKvConfig();
   if (!kv) return null;
@@ -203,44 +245,93 @@ async function kvSet(key, value) {
   }
 }
 
-async function syncToGitHubIfConfigured(data) {
-  const token = process.env.GITHUB_TOKEN || '';
-  const repo = process.env.GITHUB_REPO || '';
-  const branch = process.env.GITHUB_BRANCH || 'main';
-  if (!token || !repo) return false;
-
-  try {
-    const apiBase = `https://api.github.com/repos/${repo}/contents/data/site-data.json`;
-    const headers = {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'Tax-And-Tech-Legal-CMS'
-    };
-    let sha = undefined;
-    const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
-    if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing.sha;
-    }
-    const contentB64 = Buffer.from(JSON.stringify(data, null, 2), 'utf8').toString('base64');
-    const putRes = await fetch(apiBase, {
-      method: 'PUT',
-      headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-      body: JSON.stringify({
-        message: 'chore(cms): update site-data.json from /tech admin panel',
-        content: contentB64,
-        branch,
-        sha
-      })
-    });
-    return putRes.ok;
-  } catch (_) {
-    return false;
+async function readFromGitHubIfConfigured(req = null) {
+  const gh = getGitHubConfig(req);
+  if (!gh || !gh.repo) return null;
+  for (const relPath of ['api/_data/site-data.json', 'data/site-data.json']) {
+    try {
+      const apiBase = `https://api.github.com/repos/${gh.repo}/contents/${relPath}?ref=${encodeURIComponent(gh.branch)}`;
+      const headers = {
+        Accept: 'application/vnd.github.raw+json',
+        'User-Agent': 'Tax-And-Tech-Legal-CMS',
+        'Cache-Control': 'no-cache'
+      };
+      if (gh.token) {
+        headers.Authorization = `Bearer ${gh.token}`;
+      }
+      const res = await fetch(apiBase, { headers, cache: 'no-store' });
+      if (!res.ok) continue;
+      const text = await res.text();
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === 'object') return parsed;
+    } catch (_) {}
   }
+  return null;
 }
 
-async function readSiteData() {
-  // 1. Try Upstash / Vercel KV first
+async function putGitHubFile(relPath, contentBuffer, commitMessage, req = null) {
+  const gh = getGitHubConfig(req);
+  if (!gh || !gh.token || !gh.repo) {
+    return { ok: false, error: 'GitHub Token or Repo not configured' };
+  }
+
+  const cleanRel = String(relPath || '').replace(/^\/+/, '');
+  const apiBase = `https://api.github.com/repos/${gh.repo}/contents/${cleanRel}`;
+  const headers = {
+    Authorization: `Bearer ${gh.token}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'Tax-And-Tech-Legal-CMS'
+  };
+
+  const contentB64 = Buffer.isBuffer(contentBuffer)
+    ? contentBuffer.toString('base64')
+    : Buffer.from(String(contentBuffer), 'utf8').toString('base64');
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let sha = undefined;
+    try {
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(gh.branch)}`, { headers, cache: 'no-store' });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+    } catch (_) {}
+
+    try {
+      const putRes = await fetch(apiBase, {
+        method: 'PUT',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+        body: JSON.stringify({
+          message: commitMessage,
+          content: contentB64,
+          branch: gh.branch,
+          sha
+        })
+      });
+      if (putRes.ok) {
+        return { ok: true, repo: gh.repo, branch: gh.branch, path: cleanRel };
+      }
+      if (putRes.status === 409 && attempt === 0) {
+        continue;
+      }
+      const errBody = await putRes.text();
+      return { ok: false, status: putRes.status, error: `GitHub API HTTP ${putRes.status}: ${errBody.slice(0, 180)}` };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : 'GitHub network error' };
+    }
+  }
+  return { ok: false, error: 'GitHub commit conflict' };
+}
+
+async function syncToGitHubIfConfigured(data, req = null) {
+  const gh = getGitHubConfig(req);
+  if (!gh || !gh.token || !gh.repo) return { ok: false, configured: false };
+  const jsonText = JSON.stringify(data, null, 2) + '\n';
+  const res = await putGitHubFile('api/_data/site-data.json', jsonText, 'chore(cms): update site-data.json from /tech admin panel', req);
+  return Object.assign({ configured: true }, res);
+}
+
+async function readSiteData(req = null) {
   const fromKv = await kvGet('ttd:site_data');
   if (fromKv && typeof fromKv === 'object') {
     ensureSecurityAndDefaults(fromKv);
@@ -249,7 +340,14 @@ async function readSiteData() {
     return JSON.parse(JSON.stringify(fromKv));
   }
 
-  // 2. Try warm /tmp file on Vercel
+  const fromGitHub = await readFromGitHubIfConfigured(req);
+  if (fromGitHub && typeof fromGitHub === 'object') {
+    ensureSecurityAndDefaults(fromGitHub);
+    memorySiteCache = fromGitHub;
+    try { fs.writeFileSync(TMP_DATA_FILE, JSON.stringify(fromGitHub, null, 2), 'utf8'); } catch (_) {}
+    return JSON.parse(JSON.stringify(fromGitHub));
+  }
+
   if (fs.existsSync(TMP_DATA_FILE)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(TMP_DATA_FILE, 'utf8'));
@@ -261,12 +359,10 @@ async function readSiteData() {
     } catch (_) {}
   }
 
-  // 3. Try warm container memory cache
   if (memorySiteCache) {
     return JSON.parse(JSON.stringify(memorySiteCache));
   }
 
-  // 4. Fallback to bundled api/_data/site-data.json
   let seed = {};
   try {
     seed = JSON.parse(JSON.stringify(require('../_data/site-data.json')));
@@ -286,7 +382,7 @@ async function readSiteData() {
   return JSON.parse(JSON.stringify(seed));
 }
 
-async function writeSiteData(data) {
+async function writeSiteData(data, req = null) {
   if (!data || typeof data !== 'object') return false;
   if (data.settings && typeof data.settings === 'object') {
     delete data.settings.adminPassword;
@@ -301,16 +397,15 @@ async function writeSiteData(data) {
     savedTmp = true;
   } catch (_) {}
 
-  // Also write to local data/site-data.json if writable (e.g. local Node or VPS)
   try {
     fs.writeFileSync(BUNDLED_DATA_FILE, JSON.stringify(clone, null, 2), 'utf8');
     savedTmp = true;
   } catch (_) {}
 
   const savedKv = await kvSet('ttd:site_data', clone);
-  await syncToGitHubIfConfigured(clone);
+  const ghSync = await syncToGitHubIfConfigured(clone, req);
 
-  return savedTmp || savedKv;
+  return savedTmp || savedKv || ghSync.ok;
 }
 
 function sanitizePublicData(data) {
@@ -386,20 +481,20 @@ function verifyAdminToken(token, data) {
 }
 
 function getAdminTokenFromRequest(req, body = null) {
-  const h = req.headers || {};
+  const h = (req && req.headers) || {};
   if (h['x-admin-auth']) return String(h['x-admin-auth']).trim();
   if (body && typeof body === 'object' && body._authToken) return String(body._authToken).trim();
-  if (req.query && req.query.token) return String(req.query.token).trim();
+  if (req && req.query && req.query.token) return String(req.query.token).trim();
   return '';
 }
 
 function getClientIp(req) {
-  const h = req.headers || {};
+  const h = (req && req.headers) || {};
   if (h['x-forwarded-for']) {
     return String(h['x-forwarded-for']).split(',')[0].trim();
   }
   if (h['x-real-ip']) return String(h['x-real-ip']).trim();
-  return (req.socket && req.socket.remoteAddress) || '0.0.0.0';
+  return (req && req.socket && req.socket.remoteAddress) || '0.0.0.0';
 }
 
 function readRateLimits() {
@@ -564,7 +659,7 @@ async function sendSilentWhatsApp(settings, inq) {
 
     if (provider === 'webhook') {
       const webhook = String(settings.waWebhookUrl || '').trim();
-      if (!webhook || !/^https?:\/\//i.test(webhook)) return { status: 'not_configured', detail: 'Custom Webhook URL missing.' };
+      if (!webhook || !new RegExp('^https?://', 'i').test(webhook)) return { status: 'not_configured', detail: 'Custom Webhook URL missing.' };
       const res = await fetch(webhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -624,5 +719,7 @@ module.exports = {
   sendSilentWhatsApp,
   sendJson,
   parseJsonBody,
-  getKvConfig
+  getKvConfig,
+  getGitHubConfig,
+  putGitHubFile
 };

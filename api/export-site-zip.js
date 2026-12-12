@@ -167,7 +167,7 @@ module.exports = async function handler(req, res) {
   }
 
   const body = req.method === 'POST' ? await parseJsonBody(req) : {};
-  const current = await readSiteData();
+  const current = await readSiteData(req);
   const token = getAdminTokenFromRequest(req, body);
 
   if (!verifyAdminToken(token, current)) {
@@ -203,7 +203,7 @@ module.exports = async function handler(req, res) {
       exportData.analytics = Object.assign({}, current.analytics || getDefaultAnalyticsConfig(), snap.analytics);
     }
     ensureSecurityAndDefaults(exportData);
-    await writeSiteData(exportData);
+    await writeSiteData(exportData, req);
   }
 
   const rootDir = process.cwd();
@@ -232,8 +232,7 @@ module.exports = async function handler(req, res) {
 
   const liveJson = JSON.stringify(materializedData, null, 2);
   const maskedClientData = maskSecrets(materializedData);
-  const defaultDataJs = `window.DEFAULT_SITE_DATA = ${JSON.stringify(maskedClientData, null, 2)};
-`;
+  const defaultDataJs = `window.DEFAULT_SITE_DATA = ${JSON.stringify(maskedClientData, null, 2)};\n`;
 
   entries.push({ name: 'data/site-data.json', data: Buffer.from(liveJson, 'utf8') });
   entries.push({ name: 'assets/default-data.js', data: Buffer.from(defaultDataJs, 'utf8') });

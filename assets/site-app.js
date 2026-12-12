@@ -1320,7 +1320,7 @@
           <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[var(--hero-bg)] to-transparent"></div>
         </div>
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-14 lg:py-24 lg:min-h-[600px] flex items-center z-10">
+        <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 flex-1 flex items-center z-10">
           <div class="w-full lg:w-[55%] space-y-4 sm:space-y-6">
             <div class="inline-flex flex-wrap items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full border border-[var(--accent-gold)]/70 bg-[#0B1526]/85 text-gold-light text-[11px] sm:text-sm font-semibold">
               ${esc(hero.badge)}

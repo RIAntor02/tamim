@@ -71,6 +71,17 @@ h1, h2, h3, h4, .font-legal {
    ===================================================================== */
 .hero-fullscreen {
   width: 100%;
+  min-height: calc(100svh - 72px);
+  min-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .hero-fullscreen {
+    min-height: calc(100svh - 76px);
+    min-height: calc(100vh - 76px);
+  }
 }
 
 .section-fullscreen {
