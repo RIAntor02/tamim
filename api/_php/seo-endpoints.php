@@ -74,7 +74,7 @@ if ($type === 'llms') {
     $out[] = "- **Consultation Fee**: {$fee} (WhatsApp & Direct Chamber)";
     $out[] = "- **Primary Chamber**: {$chamber1}";
     if (!empty($data['partner']) && is_array($data['partner']) && (!isset($data['partner']['enabled']) || $data['partner']['enabled'] !== false)) {
-        $pName = isset($data['partner']['name']) ? $data['partner']['name'] : 'Ash-Hadul Islam Chowdhury';
+        $pName = isset($data['partner']['name']) ? $data['partner']['name'] : 'Advocate Ash-Hadul Islam Chowdhury';
         $pDesig = isset($data['partner']['designation']) ? $data['partner']['designation'] : 'Partner • Advocate & Income Tax Adviser';
         $pCourt = isset($data['partner']['court']) ? $data['partner']['court'] : 'District and Session Judge Court, Dhaka';
         $pCham = isset($data['partner']['chamberAddress']) ? $data['partner']['chamberAddress'] : '';

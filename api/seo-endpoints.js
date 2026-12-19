@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
       '## Primary Website Pages',
       `- [Home](${baseUrl}/): Overview of Tax, Cyber Crime, Online Fraud & Judge Court Representation`,
       `- [About Advocate](${baseUrl}/about): Academic qualifications, NBR ITP credentials & courtroom background`,
-      (data.partner && data.partner.enabled !== false) ? `- [Chamber Partner](${baseUrl}/partner): ${data.partner.name || 'Ash-Hadul Islam Chowdhury'} — Advocate & Income Tax Adviser profile, litigation & tax expertise` : '',
+      (data.partner && data.partner.enabled !== false) ? `- [Chamber Partner](${baseUrl}/partner): ${data.partner.name || 'Advocate Ash-Hadul Islam Chowdhury'} — Advocate & Income Tax Adviser profile, litigation & tax expertise` : '',
       `- [Legal Services](${baseUrl}/services): Complete list of Income Tax, Cyber Law & Litigation services`,
       `- [Case Studies](${baseUrl}/cases): Representative legal & tax outcomes`,
       `- [Legal Insights & Blog](${baseUrl}/blog): Guides on Bangladesh Income Tax & Cyber Security Law`,

@@ -477,13 +477,19 @@
     },
     partner: {
       eyebrow: 'চেম্বার পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার',
-      sectionHeading: 'আশ-হাদুল ইসলাম চৌধুরী',
+      sectionHeading: 'অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী',
       sectionSubtitle: 'কোর্ট প্র্যাকটিস, কর্পোরেট ও ব্যাংকিং ডকুমেন্টেশন, প্রপার্টি ভেটিং এবং ব্যক্তিগত আয়কর পরামর্শে দক্ষ চেম্বার পার্টনার।',
-      name: 'আশ-হাদুল ইসলাম চৌধুরী',
+      name: 'অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী',
       roleLabel: 'পার্টনার',
       designation: 'পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার',
       court: 'জেলা ও দায়রা জজ আদালত, ঢাকা',
       chamberAddress: 'রুম নং ৮০৫, আল-রাজী কমপ্লেক্স, পুরানা পল্টন, ঢাকা',
+      shortChamber: 'আল-রাজী কমপ্লেক্স, পুরানা পল্টন',
+      shortEducation: 'এলএল.এম (৩.৪৩) ও এলএল.বি (৩.২৮), ইবি',
+      consultationFeeNote: '',
+      experienceEyebrow: 'চেম্বার পার্টনার',
+      skillsEyebrow: 'প্র্যাকটিস দক্ষতা',
+      educationEyebrow: 'শিক্ষাগত পটভূমি',
       currentRole: 'অ্যাসোসিয়েট, ফ্যালকন লিগ্যাল অ্যান্ড ট্যাক্স সলিউশন (০১ জানুয়ারি ২০২৫ – বর্তমান)',
       summary: 'কোর্ট প্র্যাকটিস, কর্পোরেট আইনি বিষয়াবলি, আয়কর এবং আইনি ডকুমেন্টেশনে অভিজ্ঞ পেশাদার আইনজীবী। কার্যকর সুশাসন ও কমপ্লায়েন্স নিশ্চিত করতে আইনি গবেষণা, ব্যাংকিং ও রিয়েল এস্টেট ডকুমেন্ট ভেটিং এবং সমস্যা সমাধানে বিশেষভাবে দক্ষ।',
       objective: 'বাংলাদেশের ব্যক্তি, কর্পোরেট প্রতিষ্ঠান ও আর্থিক প্রতিষ্ঠানে কার্যকর সুশাসন ও আইনি কমপ্লায়েন্স নিশ্চিত করতে কর্পোরেট-আর্থিক আইন, কোর্ট প্র্যাকটিস ও ডকুমেন্টেশনের অভিজ্ঞতা প্রয়োগ করা।',
@@ -755,27 +761,71 @@
     });
 
     if (d.partner) {
-      d.partner = Object.assign({}, d.partner, {
-        eyebrow: BN_DATA.partner.eyebrow,
-        sectionHeading: BN_DATA.partner.sectionHeading,
-        sectionSubtitle: BN_DATA.partner.sectionSubtitle,
-        name: BN_DATA.partner.name,
-        roleLabel: BN_DATA.partner.roleLabel,
-        designation: BN_DATA.partner.designation,
-        court: BN_DATA.partner.court,
-        chamberAddress: BN_DATA.partner.chamberAddress,
-        currentRole: BN_DATA.partner.currentRole,
-        summary: BN_DATA.partner.summary,
-        objective: BN_DATA.partner.objective,
-        specialQualification: BN_DATA.partner.specialQualification,
-        highlights: (d.partner.highlights || []).map((hl, i) => BN_DATA.partner.highlights[i] ? Object.assign({}, hl, BN_DATA.partner.highlights[i]) : hl),
-        experience: (d.partner.experience || []).map((ex, i) => BN_DATA.partner.experience[i] ? Object.assign({}, ex, BN_DATA.partner.experience[i]) : ex),
-        education: (d.partner.education || []).map((ed, i) => BN_DATA.partner.education[i] ? Object.assign({}, ed, BN_DATA.partner.education[i]) : ed),
-        skills: BN_DATA.partner.skills,
-        languages: BN_DATA.partner.languages,
-        itSkills: BN_DATA.partner.itSkills,
-        interests: BN_DATA.partner.interests
-      });
+      const defP = (window.DEFAULT_SITE_DATA && window.DEFAULT_SITE_DATA.partner) || {};
+      const customBn = (d.partner.bn && typeof d.partner.bn === 'object') ? d.partner.bn : {};
+      const defBn = (defP.bn && typeof defP.bn === 'object') ? defP.bn : BN_DATA.partner;
+      const pickPartnerField = (key) => {
+        const curMain = d.partner[key];
+        const defMain = defP[key];
+        const curBnVal = customBn[key];
+        const defBnVal = defBn[key] !== undefined ? defBn[key] : BN_DATA.partner[key];
+        const bnWasCustomized = curBnVal !== undefined && curBnVal !== '' && curBnVal !== defBnVal;
+        const mainWasCustomized = curMain !== undefined && curMain !== '' && defMain !== undefined && curMain !== defMain;
+        if (bnWasCustomized) return curBnVal;
+        if (mainWasCustomized) return curMain;
+        if (curBnVal !== undefined && curBnVal !== '') return curBnVal;
+        if (BN_DATA.partner[key] !== undefined && BN_DATA.partner[key] !== '') return BN_DATA.partner[key];
+        return curMain || '';
+      };
+      const pickPartnerArray = (key) => {
+        const curMain = Array.isArray(d.partner[key]) ? d.partner[key] : [];
+        const defMain = Array.isArray(defP[key]) ? defP[key] : [];
+        const curBnArr = Array.isArray(customBn[key]) ? customBn[key] : null;
+        const defBnArr = Array.isArray(defBn[key]) ? defBn[key] : BN_DATA.partner[key];
+        const bnChanged = curBnArr && JSON.stringify(curBnArr) !== JSON.stringify(defBnArr);
+        const mainChanged = JSON.stringify(curMain) !== JSON.stringify(defMain);
+        if (bnChanged) return curBnArr;
+        if (mainChanged) return curMain;
+        return curBnArr || BN_DATA.partner[key] || curMain;
+      };
+      const pickByItem = (arrKey, idMatchFields, translateFields) => {
+        const curArr = Array.isArray(d.partner[arrKey]) ? d.partner[arrKey] : [];
+        const defArr = Array.isArray(defP[arrKey]) ? defP[arrKey] : [];
+        return curArr.map((item, idx) => {
+          const bnItem = idMatchFields
+            ? (BN_DATA.partner[arrKey] || []).find(b => b.id && b.id === item.id)
+            : (BN_DATA.partner[arrKey] || [])[idx];
+          const defItem = idMatchFields
+            ? defArr.find(x => x.id && x.id === item.id)
+            : defArr[idx];
+          if (!bnItem) return item;
+          const out = Object.assign({}, item);
+          translateFields.forEach(fk => {
+            const changed = defItem && item[fk] !== defItem[fk];
+            if (!changed && bnItem[fk] !== undefined) {
+              out[fk] = bnItem[fk];
+            }
+          });
+          return out;
+        });
+      };
+
+      const scalarKeys = [
+        'eyebrow', 'sectionHeading', 'sectionSubtitle', 'name', 'roleLabel',
+        'designation', 'court', 'chamberAddress', 'shortChamber', 'shortEducation',
+        'currentRole', 'consultationFeeNote', 'experienceEyebrow', 'skillsEyebrow',
+        'educationEyebrow', 'summary', 'objective', 'specialQualification'
+      ];
+      const nextPartner = Object.assign({}, d.partner);
+      scalarKeys.forEach(k => { nextPartner[k] = pickPartnerField(k); });
+      nextPartner.highlights = pickByItem('highlights', false, ['title', 'subtitle']);
+      nextPartner.experience = pickByItem('experience', true, ['role', 'org', 'period']);
+      nextPartner.education = pickByItem('education', true, ['degree', 'major', 'result', 'year', 'institution']);
+      nextPartner.skills = pickPartnerArray('skills');
+      nextPartner.languages = pickPartnerArray('languages');
+      nextPartner.itSkills = pickPartnerArray('itSkills');
+      nextPartner.interests = pickPartnerArray('interests');
+      d.partner = nextPartner;
     }
 
     d.aboutPage = Object.assign({}, d.aboutPage, {

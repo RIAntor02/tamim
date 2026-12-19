@@ -33,7 +33,7 @@
     "whatsappCallLink": "",
     "mustChangeDefaultPassword": false,
     "logoUrl": "/images/site-logo.svg",
-    "adminPasswordHash": "pbkdf2_sha256$100000$06771b1707fdecf0ad2987bde234d360$370ec9977d15a536ace1fcfb65996fe117a9fffe9662dd241a0dc74be0ec5e76",
+    "adminPasswordHash": "pbkdf2_sha256$100000$ebb6b33c0b6d27d44a31c1b93135002b$6d360b0c3e857684ace96f038bf39d2c7a282f143b319996cbd62a83373d4546",
     "sessionVersion": 1
   },
   "header": {
@@ -698,7 +698,7 @@
   },
   "inquiries": [
     {
-      "id": "inq-1797701046127",
+      "id": "inq-1797701759172",
       "type": "contact",
       "name": "Test User",
       "phone": "01700000000",
@@ -708,7 +708,7 @@
       "subject": "",
       "message": "Hello",
       "status": "unread",
-      "createdAt": "2026-12-19T17:24:06.127Z",
+      "createdAt": "2026-12-19T17:35:59.172Z",
       "whatsappStatus": "not_configured",
       "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
     },
@@ -746,8 +746,8 @@
     "seoTitle": "Tax & Tech Legal | Advocate S. M. Mahmudul (Tamim) — Tax, Digital Law & Cyber Crimes",
     "seoDescription": "Trusted legal consultancy & courtroom representation by Advocate S. M. Mahmudul (Tamim) — LL.B (Hon's), LL.M (1st Class), IU, Advocate Judge Court Dhaka & Income Tax Lawyer (ITP of NBR). Consultation Fee: BDT 1,000.",
     "canonicalBaseUrl": "",
-    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal, Ash-Hadul Islam Chowdhury Advocate, Purana Paltan Income Tax Adviser",
-    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল, আশ-হাদুল ইসলাম চৌধুরী অ্যাডভোকেট",
+    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal, Advocate Ash-Hadul Islam Chowdhury, Purana Paltan Income Tax Adviser",
+    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল, অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী",
     "ogImage": "/images/hero-banner.jpg",
     "robotsIndex": true,
     "priceRange": "BDT 1,000",
@@ -780,9 +780,9 @@
   "partner": {
     "enabled": true,
     "eyebrow": "CHAMBER PARTNER • ADVOCATE & INCOME TAX ADVISER",
-    "sectionHeading": "Ash-Hadul Islam Chowdhury",
+    "sectionHeading": "Advocate Ash-Hadul Islam Chowdhury",
     "sectionSubtitle": "Dedicated legal partner supporting courtroom advocacy, corporate & banking documentation, property vetting, and individual income tax advisory.",
-    "name": "Ash-Hadul Islam Chowdhury",
+    "name": "Advocate Ash-Hadul Islam Chowdhury",
     "roleLabel": "Partner",
     "designation": "Partner • Advocate & Income Tax Adviser",
     "court": "District and Session Judge Court, Dhaka",
@@ -895,6 +895,54 @@
     "interests": [
       "Reading Books",
       "Travelling"
-    ]
+    ],
+    "shortChamber": "Al Razi Complex, Purana Paltan",
+    "shortEducation": "LLM (3.43) & LLB (3.28), IU",
+    "bannerImage": "/images/courthouse-scales.jpg",
+    "consultationFeeNote": "",
+    "experienceEyebrow": "Partner",
+    "skillsEyebrow": "Practice Capabilities",
+    "educationEyebrow": "Academic Background",
+    "bn": {
+      "eyebrow": "চেম্বার পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার",
+      "sectionHeading": "অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী",
+      "sectionSubtitle": "কোর্ট প্র্যাকটিস, কর্পোরেট ও ব্যাংকিং ডকুমেন্টেশন, প্রপার্টি ভেটিং এবং ব্যক্তিগত আয়কর পরামর্শে দক্ষ চেম্বার পার্টনার।",
+      "name": "অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী",
+      "roleLabel": "পার্টনার",
+      "designation": "পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার",
+      "court": "জেলা ও দায়রা জজ আদালত, ঢাকা",
+      "chamberAddress": "রুম নং ৮০৫, আল-রাজী কমপ্লেক্স, পুরানা পল্টন, ঢাকা",
+      "shortChamber": "আল-রাজী কমপ্লেক্স, পুরানা পল্টন",
+      "shortEducation": "এলএল.এম (৩.৪৩) ও এলএল.বি (৩.২৮), ইবি",
+      "currentRole": "অ্যাসোসিয়েট, ফ্যালকন লিগ্যাল অ্যান্ড ট্যাক্স সলিউশন (০১ জানুয়ারি ২০২৫ – বর্তমান)",
+      "consultationFeeNote": "",
+      "experienceEyebrow": "চেম্বার পার্টনার",
+      "skillsEyebrow": "প্র্যাকটিস দক্ষতা",
+      "educationEyebrow": "শিক্ষাগত পটভূমি",
+      "summary": "কোর্ট প্র্যাকটিস, কর্পোরেট আইনি বিষয়াবলি, আয়কর এবং আইনি ডকুমেন্টেশনে অভিজ্ঞ পেশাদার আইনজীবী। কার্যকর সুশাসন ও কমপ্লায়েন্স নিশ্চিত করতে আইনি গবেষণা, ব্যাংকিং ও রিয়েল এস্টেট ডকুমেন্ট ভেটিং এবং সমস্যা সমাধানে বিশেষভাবে দক্ষ।",
+      "objective": "বাংলাদেশের ব্যক্তি, কর্পোরেট প্রতিষ্ঠান ও আর্থিক প্রতিষ্ঠানে কার্যকর সুশাসন ও আইনি কমপ্লায়েন্স নিশ্চিত করতে কর্পোরেট-আর্থিক আইন, কোর্ট প্র্যাকটিস ও ডকুমেন্টেশনের অভিজ্ঞতা প্রয়োগ করা।",
+      "specialQualification": "আদালত প্র্যাকটিস ও আইনি প্রক্রিয়ায় অত্যন্ত দক্ষ; মামলা পরিচালনা (Case Management), ব্যাংকিং ও কর্পোরেট সিকিউরিটি ডকুমেন্ট তৈরি, জমির কাগজপত্র ভেটিং, লিগ্যাল ওপিনিয়ন প্রদান এবং ব্যক্তিগত আয়কর রিটার্ন প্রস্তুতকরণে বিশেষ অভিজ্ঞ।",
+      "skills": [
+        "দেওয়ানি ও ফৌজদারি মামলা পরিচালনা, প্লিডিংস ড্রাফটিং এবং আদালতে মক্কেলদের প্রতিনিধিত্ব।",
+        "জমি ও সম্পত্তির দলিলপত্র ভেটিং এবং লিখিত লিগ্যাল ওপিনিয়ন প্রদান।",
+        "ব্যাংকিং, কর্পোরেট ও আর্থিক প্রতিষ্ঠানের বিভিন্ন সিকিউরিটি ডকুমেন্ট প্রস্তুত।",
+        "দেওয়ানি, সম্পত্তি, কর্পোরেট, ব্যাংকিং ও রিয়েল এস্টেট সংশ্লিষ্ট দলিল ও চুক্তিপত্র ড্রাফটিং ও ভেটিং।",
+        "অ্যাসাইলাম (Asylum) সম্পর্কিত আইনি বিষয়াবলি ও পরামর্শ।",
+        "আয়কর খাতে প্র্যাকটিস — বিশেষত ব্যক্তিগত ইনকাম ট্যাক্স রিটার্ন প্রস্তুত ও দাখিল।"
+      ],
+      "languages": [
+        "বাংলা",
+        "ইংরেজি"
+      ],
+      "itSkills": [
+        "এমএস ওয়ার্ড",
+        "এমএস এক্সেল",
+        "উইন্ডোজ"
+      ],
+      "interests": [
+        "বই পড়া",
+        "ভ্রমণ"
+      ]
+    }
   }
 }

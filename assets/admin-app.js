@@ -153,6 +153,7 @@
           state.data.seo = Object.assign({}, window.DEFAULT_SITE_DATA.seo || {}, json.seo || {});
           state.data.analytics = Object.assign({}, window.DEFAULT_SITE_DATA.analytics || {}, json.analytics || {});
           state.data.partner = Object.assign({}, window.DEFAULT_SITE_DATA.partner || {}, json.partner || {});
+          state.data.partner.bn = Object.assign({}, (window.DEFAULT_SITE_DATA.partner && window.DEFAULT_SITE_DATA.partner.bn) || {}, (json.partner && json.partner.bn) || {});
         }
       }
     } catch (_) {
@@ -439,7 +440,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button data-tab="pages" class="hover-chip p-4 rounded-xl border border-slate-200 bg-slate-50 text-left flex items-center gap-3">
                   <span class="w-10 h-10 rounded-lg bg-hero text-gold-light flex items-center justify-center shrink-0">${icon('LayoutDashboard', 'w-5 h-5')}</span>
-                  <div><p class="text-sm font-bold text-slate-900">Pages &amp; Sections Editor</p><p class="text-xs text-slate-500">৬টি পেজের প্রতিটি সেকশন আলাদা করে এডিট করুন</p></div>
+                  <div><p class="text-sm font-bold text-slate-900">Pages &amp; Sections Editor</p><p class="text-xs text-slate-500">৭টি পেজের (Partner সহ) প্রতিটি সেকশন এডিট করুন</p></div>
                 </button>
                 <button data-quick-new-post class="hover-chip p-4 rounded-xl border border-slate-200 bg-slate-50 text-left flex items-center gap-3">
                   <span class="w-10 h-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center shrink-0">${icon('Edit3', 'w-5 h-5')}</span>
@@ -486,7 +487,7 @@
       const pageDefs = [
         { key: 'home', label: 'Home Page', count: 8, icon: 'Home', url: '/' },
         { key: 'about', label: 'About Page', count: 3, icon: 'UserCircle', url: '/about' },
-        { key: 'partner', label: 'Partner Page', count: 4, icon: 'Users', url: '/partner' },
+        { key: 'partner', label: 'Partner Page', count: 5, icon: 'Users', url: '/partner' },
         { key: 'services', label: 'Services Page', count: 3, icon: 'Briefcase', url: '/services' },
         { key: 'cases', label: 'Cases Page', count: 2, icon: 'Scale', url: '/cases' },
         { key: 'blog', label: 'Blog Page', count: 2, icon: 'BookOpen', url: '/blog' },
@@ -699,6 +700,16 @@
               `).join('')}
             </div>
           `)}
+
+          <div class="p-4 rounded-2xl bg-[#FBF9F4] border border-[#D8C7A4] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-extrabold text-brand uppercase tracking-wider">Chamber Partner Profile</p>
+              <p class="text-xs text-slate-700 mt-0.5">About পেজের নিচের <strong>${esc((d.partner && d.partner.name) || 'Advocate Ash-Hadul Islam Chowdhury')}</strong>-এর সব তথ্য, ছবি ও বাংলা অনুবাদ পরিবর্তন করতে Partner Page এডিটরে যান।</p>
+            </div>
+            <button type="button" data-select-page="partner" class="btn-brand px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+              ${icon('Users', 'w-3.5 h-3.5 text-gold-light')} Edit Partner Profile &rarr;
+            </button>
+          </div>
 
           ${renderSectionCard('about-3', '03', 'Legal Credentials & Bar Admissions', 'Add, edit or remove academic & professional credentials', 'Landmark', `
             <div class="flex justify-end">
@@ -937,21 +948,27 @@
         `;
       }
 
-      // --- PAGE 7: CHAMBER PARTNER PAGE (4 SECTIONS) ---
+      // --- PAGE 7: CHAMBER PARTNER PAGE (5 FULL-CONTROL SECTIONS) ---
       if (curPage.key === 'partner') {
         if (!d.partner) d.partner = JSON.parse(JSON.stringify(window.DEFAULT_SITE_DATA.partner || {}));
+        if (!d.partner.bn) d.partner.bn = JSON.parse(JSON.stringify((window.DEFAULT_SITE_DATA.partner && window.DEFAULT_SITE_DATA.partner.bn) || {}));
         const pr = d.partner;
+        const pbn = pr.bn;
         const pSkillsText = Array.isArray(pr.skills) ? pr.skills.join('\n') : '';
         const pLangsText = Array.isArray(pr.languages) ? pr.languages.join(', ') : '';
         const pItText = Array.isArray(pr.itSkills) ? pr.itSkills.join(', ') : '';
         const pIntText = Array.isArray(pr.interests) ? pr.interests.join(', ') : '';
+        const pBnSkillsText = Array.isArray(pbn.skills) ? pbn.skills.join('\n') : '';
+        const pBnLangsText = Array.isArray(pbn.languages) ? pbn.languages.join(', ') : '';
+        const pBnItText = Array.isArray(pbn.itSkills) ? pbn.itSkills.join(', ') : '';
+        const pBnIntText = Array.isArray(pbn.interests) ? pbn.interests.join(', ') : '';
 
         sectionsHtml = `
-          ${renderSectionCard('partner-1', '01', 'Partner Visibility, Profile & Photo', 'Shown immediately after the Hero on Home, inside About (/about#partner-profile), and on /partner', 'Users', `
+          ${renderSectionCard('partner-1', '01', 'Partner Visibility, Advocate Name, Contact & Photos', 'Edit everything shown on Landing Page, About Page (/about#partner-profile), and /partner', 'Users', `
             <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="text-xs font-extrabold text-emerald-950">Show Chamber Partner Section Site-Wide</p>
-                <p class="text-[11px] text-emerald-800">অফ করলে হোম, অ্যাবাউট ও /partner পেজ থেকে পার্টনার সেকশন লুকানো থাকবে।</p>
+                <p class="text-[11px] text-emerald-800">অফ করলে হোম, অ্যাবাউট ও /partner পেজ থেকে এই অ্যাডভোকেট/পার্টনার সেকশন লুকানো থাকবে।</p>
               </div>
               <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
                 <input data-bind-check="partner.enabled" type="checkbox" class="w-4 h-4 accent-emerald-700" ${pr.enabled !== false ? 'checked' : ''} />
@@ -960,37 +977,58 @@
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div><label class="${LABEL_CLS}">Partner Full Name</label><input data-bind="partner.name" type="text" value="${esc(pr.name || '')}" class="${INPUT_CLS} font-bold" /></div>
+                <div><label class="${LABEL_CLS}">Partner Full Name (with Advocate prefix)</label><input data-bind="partner.name" type="text" value="${esc(pr.name || '')}" placeholder="Advocate Ash-Hadul Islam Chowdhury" class="${INPUT_CLS} font-bold" /></div>
                 <div><label class="${LABEL_CLS}">Role Badge (e.g. Partner)</label><input data-bind="partner.roleLabel" type="text" value="${esc(pr.roleLabel || 'Partner')}" class="${INPUT_CLS}" /></div>
                 <div class="sm:col-span-2"><label class="${LABEL_CLS}">Eyebrow Tag</label><input data-bind="partner.eyebrow" type="text" value="${esc(pr.eyebrow || '')}" class="${INPUT_CLS}" /></div>
                 <div><label class="${LABEL_CLS}">Designation</label><input data-bind="partner.designation" type="text" value="${esc(pr.designation || '')}" class="${INPUT_CLS}" /></div>
                 <div><label class="${LABEL_CLS}">Court Affiliation</label><input data-bind="partner.court" type="text" value="${esc(pr.court || '')}" class="${INPUT_CLS}" /></div>
-                <div><label class="${LABEL_CLS}">Phone Number</label><input data-bind="partner.phone" type="text" value="${esc(pr.phone || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Phone Number (for tel: link)</label><input data-bind="partner.phone" type="text" value="${esc(pr.phone || '')}" class="${INPUT_CLS}" /></div>
                 <div><label class="${LABEL_CLS}">Formatted Phone Display</label><input data-bind="partner.phoneDisplay" type="text" value="${esc(pr.phoneDisplay || '')}" class="${INPUT_CLS}" /></div>
                 <div><label class="${LABEL_CLS}">Email Address</label><input data-bind="partner.email" type="email" value="${esc(pr.email || '')}" class="${INPUT_CLS}" /></div>
-                <div><label class="${LABEL_CLS}">LinkedIn URL</label><input data-bind="partner.linkedin" type="text" value="${esc(pr.linkedin || '')}" class="${INPUT_CLS}" /></div>
-                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Partner Chamber Address</label><input data-bind="partner.chamberAddress" type="text" value="${esc(pr.chamberAddress || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">LinkedIn Profile URL</label><input data-bind="partner.linkedin" type="text" value="${esc(pr.linkedin || '')}" class="${INPUT_CLS}" /></div>
+                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Full Partner Chamber Address</label><input data-bind="partner.chamberAddress" type="text" value="${esc(pr.chamberAddress || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Short Chamber Label (Home Strip)</label><input data-bind="partner.shortChamber" type="text" value="${esc(pr.shortChamber || '')}" placeholder="Al Razi Complex, Purana Paltan" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Short Education Label (Home Strip)</label><input data-bind="partner.shortEducation" type="text" value="${esc(pr.shortEducation || '')}" placeholder="LLM (3.43) & LLB (3.28), IU" class="${INPUT_CLS}" /></div>
+                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Current Position / Highlight Line (/partner Hero)</label><input data-bind="partner.currentRole" type="text" value="${esc(pr.currentRole || '')}" class="${INPUT_CLS}" /></div>
+                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Consultation Fee Note (Optional — leave blank to hide)</label><input data-bind="partner.consultationFeeNote" type="text" value="${esc(pr.consultationFeeNote || '')}" placeholder="e.g. Consultation Fee: BDT 1,000 (Chamber & Call)" class="${INPUT_CLS}" /></div>
               </div>
-              <div class="lg:col-span-4">
-                ${renderInlineImageUploader('Partner Portrait Photo', 'partner.photo', pr.photo || '/images/partner-ash-hadul.png', 'partner-photo-inp', 'h-56 object-contain bg-white p-1')}
+              <div class="lg:col-span-4 space-y-4">
+                ${renderInlineImageUploader('Partner Portrait Photo', 'partner.photo', pr.photo || '/images/partner-ash-hadul.png', 'partner-photo-inp', 'h-52 object-contain bg-white p-1')}
+                ${renderInlineImageUploader('/partner Page Banner Background', 'partner.bannerImage', pr.bannerImage || '/images/courthouse-scales.jpg', 'partner-banner-inp', 'h-28')}
               </div>
             </div>
           `)}
 
-          ${renderSectionCard('partner-2', '02', 'Summary, Career Objective & 4 Highlights', 'Main text shown on the Landing Page Partner section and /partner page', 'FileText', `
+          ${renderSectionCard('partner-2', '02', 'Headings, Bio Summary & Practice Pillar Cards', 'Main text shown on Landing Page, About Page & /partner + add/remove pillar cards', 'FileText', `
             <div class="space-y-4">
-              <div><label class="${LABEL_CLS}">Landing Section Heading</label><input data-bind="partner.sectionHeading" type="text" value="${esc(pr.sectionHeading || '')}" class="${INPUT_CLS} font-bold" /></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><label class="${LABEL_CLS}">Landing Section Heading</label><input data-bind="partner.sectionHeading" type="text" value="${esc(pr.sectionHeading || '')}" class="${INPUT_CLS} font-bold" /></div>
+                <div><label class="${LABEL_CLS}">Section Subtitle</label><input data-bind="partner.sectionSubtitle" type="text" value="${esc(pr.sectionSubtitle || '')}" class="${INPUT_CLS}" /></div>
+              </div>
               <div><label class="${LABEL_CLS}">Professional Summary</label><textarea data-bind="partner.summary" rows="3" class="${INPUT_CLS}">${esc(pr.summary || '')}</textarea></div>
-              <div><label class="${LABEL_CLS}">Career Objective</label><textarea data-bind="partner.objective" rows="2" class="${INPUT_CLS}">${esc(pr.objective || '')}</textarea></div>
-              <div><label class="${LABEL_CLS}">Special Qualification</label><textarea data-bind="partner.specialQualification" rows="2" class="${INPUT_CLS}">${esc(pr.specialQualification || '')}</textarea></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><label class="${LABEL_CLS}">Career Objective</label><textarea data-bind="partner.objective" rows="3" class="${INPUT_CLS}">${esc(pr.objective || '')}</textarea></div>
+                <div><label class="${LABEL_CLS}">Special Qualification</label><textarea data-bind="partner.specialQualification" rows="3" class="${INPUT_CLS}">${esc(pr.specialQualification || '')}</textarea></div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div><label class="${LABEL_CLS}">Experience Section Eyebrow</label><input data-bind="partner.experienceEyebrow" type="text" value="${esc(pr.experienceEyebrow || 'Partner')}" class="${INPUT_CLS} text-xs" /></div>
+                <div><label class="${LABEL_CLS}">Skills Section Eyebrow</label><input data-bind="partner.skillsEyebrow" type="text" value="${esc(pr.skillsEyebrow || 'Practice Capabilities')}" class="${INPUT_CLS} text-xs" /></div>
+                <div><label class="${LABEL_CLS}">Education Section Eyebrow</label><input data-bind="partner.educationEyebrow" type="text" value="${esc(pr.educationEyebrow || 'Academic Background')}" class="${INPUT_CLS} text-xs" /></div>
+              </div>
               <div class="pt-3 border-t border-slate-200 space-y-2.5">
-                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">4 Core Practice Pillar Cards (Home Showcase)</p>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Core Practice Pillar Cards (Home Showcase)</p>
+                  <button type="button" id="add-partner-hl-btn" class="btn-gold px-3.5 py-1.5 rounded-xl text-xs inline-flex items-center gap-1">${icon('Plus', 'w-3.5 h-3.5')} Add Pillar Card</button>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   ${(pr.highlights || []).map((hl, idx) => `
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                      <select data-bind="partner.highlights.${idx}.icon" data-rerender="1" class="${INPUT_CLS} py-1.5 text-xs">
-                        ${AVAILABLE_ICONS.map(ic => `<option value="${ic}" ${hl.icon === ic ? 'selected' : ''}>Icon: ${ic}</option>`).join('')}
-                      </select>
+                      <div class="flex items-center gap-2">
+                        <select data-bind="partner.highlights.${idx}.icon" data-rerender="1" class="${INPUT_CLS} py-1.5 text-xs flex-1">
+                          ${AVAILABLE_ICONS.map(ic => `<option value="${ic}" ${hl.icon === ic ? 'selected' : ''}>Icon: ${ic}</option>`).join('')}
+                        </select>
+                        <button type="button" data-del-partner-hl="${idx}" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold shrink-0">Remove</button>
+                      </div>
                       <input data-bind="partner.highlights.${idx}.title" type="text" value="${esc(hl.title)}" placeholder="Title" class="${INPUT_CLS} py-1.5 text-xs font-bold" />
                       <input data-bind="partner.highlights.${idx}.subtitle" type="text" value="${esc(hl.subtitle)}" placeholder="Subtitle" class="${INPUT_CLS} py-1.5 text-xs" />
                     </div>
@@ -1048,6 +1086,36 @@
                 <div><label class="${LABEL_CLS}">IT Skills (comma-separated)</label><input id="partner-it-input" type="text" value="${esc(pItText)}" class="${INPUT_CLS} text-xs" /></div>
                 <div><label class="${LABEL_CLS}">Interests (comma-separated)</label><input id="partner-int-input" type="text" value="${esc(pIntText)}" class="${INPUT_CLS} text-xs" /></div>
               </div>
+            </div>
+          `)}
+
+          ${renderSectionCard('partner-5', '05', 'Bengali Version / বাংলা অনুবাদ (Optional Override)', 'Edit custom Bengali text for [বাংলা] mode — main field edits also sync automatically', 'Globe', `
+            <p class="text-xs text-slate-600 bg-blue-50 border border-blue-200 rounded-xl p-3 leading-relaxed">
+              উপরের ইংরেজি/মূল ফিল্ড পরিবর্তন করলে বাংলা মোডেও সেটি স্বয়ংক্রিয়ভাবে আপডেট হয়ে যাবে। আর আপনি যদি বাংলা মোডের জন্য আলাদা বাংলা লেখা সেট করতে চান, নিচের ফিল্ডগুলো পরিবর্তন করে <strong>Save Changes</strong> ক্লিক করুন।
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="${LABEL_CLS}">পূর্ণ নাম (বাংলা)</label><input data-bind="partner.bn.name" type="text" value="${esc(pbn.name || '')}" class="${INPUT_CLS} font-bold" /></div>
+              <div><label class="${LABEL_CLS}">রোল ব্যাজ (বাংলা)</label><input data-bind="partner.bn.roleLabel" type="text" value="${esc(pbn.roleLabel || '')}" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">ল্যান্ডিং সেকশন হেডিং (বাংলা)</label><input data-bind="partner.bn.sectionHeading" type="text" value="${esc(pbn.sectionHeading || '')}" class="${INPUT_CLS} font-bold" /></div>
+              <div><label class="${LABEL_CLS}">আইব্রো ট্যাগ (বাংলা)</label><input data-bind="partner.bn.eyebrow" type="text" value="${esc(pbn.eyebrow || '')}" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">পদবি (বাংলা)</label><input data-bind="partner.bn.designation" type="text" value="${esc(pbn.designation || '')}" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">আদালত (বাংলা)</label><input data-bind="partner.bn.court" type="text" value="${esc(pbn.court || '')}" class="${INPUT_CLS}" /></div>
+              <div class="sm:col-span-2"><label class="${LABEL_CLS}">পূর্ণ চেম্বার ঠিকানা (বাংলা)</label><input data-bind="partner.bn.chamberAddress" type="text" value="${esc(pbn.chamberAddress || '')}" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">সংক্ষিপ্ত চেম্বার (Home Strip)</label><input data-bind="partner.bn.shortChamber" type="text" value="${esc(pbn.shortChamber || '')}" class="${INPUT_CLS}" /></div>
+              <div><label class="${LABEL_CLS}">সংক্ষিপ্ত শিক্ষাগত যোগ্যতা (Home Strip)</label><input data-bind="partner.bn.shortEducation" type="text" value="${esc(pbn.shortEducation || '')}" class="${INPUT_CLS}" /></div>
+              <div class="sm:col-span-2"><label class="${LABEL_CLS}">সাবটাইটেল (বাংলা)</label><input data-bind="partner.bn.sectionSubtitle" type="text" value="${esc(pbn.sectionSubtitle || '')}" class="${INPUT_CLS}" /></div>
+              <div class="sm:col-span-2"><label class="${LABEL_CLS}">বর্তমান পদবি হাইলাইট (বাংলা)</label><input data-bind="partner.bn.currentRole" type="text" value="${esc(pbn.currentRole || '')}" class="${INPUT_CLS}" /></div>
+              <div class="sm:col-span-2"><label class="${LABEL_CLS}">পরামর্শ ফি নোট (ঐচ্ছিক, বাংলা)</label><input data-bind="partner.bn.consultationFeeNote" type="text" value="${esc(pbn.consultationFeeNote || '')}" class="${INPUT_CLS}" /></div>
+              <div class="sm:col-span-2"><label class="${LABEL_CLS}">পেশাগত পরিচিতি (Summary, বাংলা)</label><textarea data-bind="partner.bn.summary" rows="3" class="${INPUT_CLS}">${esc(pbn.summary || '')}</textarea></div>
+              <div><label class="${LABEL_CLS}">ক্যারিয়ার উদ্দেশ্য (বাংলা)</label><textarea data-bind="partner.bn.objective" rows="2" class="${INPUT_CLS}">${esc(pbn.objective || '')}</textarea></div>
+              <div><label class="${LABEL_CLS}">বিশেষ দক্ষতা ও যোগ্যতা (বাংলা)</label><textarea data-bind="partner.bn.specialQualification" rows="2" class="${INPUT_CLS}">${esc(pbn.specialQualification || '')}</textarea></div>
+              <div class="sm:col-span-2">
+                <label class="${LABEL_CLS}">মূল আইনি ও আয়কর দক্ষতা (প্রতি লাইনে ১টি, বাংলা)</label>
+                <textarea id="partner-bn-skills-textarea" rows="4" class="${INPUT_CLS} text-xs">${esc(pBnSkillsText)}</textarea>
+              </div>
+              <div><label class="${LABEL_CLS}">ভাষা (কমা দিয়ে)</label><input id="partner-bn-langs-input" type="text" value="${esc(pBnLangsText)}" class="${INPUT_CLS} text-xs" /></div>
+              <div><label class="${LABEL_CLS}">আইটি দক্ষতা (কমা দিয়ে)</label><input id="partner-bn-it-input" type="text" value="${esc(pBnItText)}" class="${INPUT_CLS} text-xs" /></div>
+              <div><label class="${LABEL_CLS}">আগ্রহ (কমা দিয়ে)</label><input id="partner-bn-int-input" type="text" value="${esc(pBnIntText)}" class="${INPUT_CLS} text-xs" /></div>
             </div>
           `)}
         `;
@@ -1486,6 +1554,8 @@
         { group: 'Home Page', title: 'Bottom CTA Banner Background', path: 'ctaBanner.backgroundImage', fallback: '/images/courthouse-scales.jpg', hint: 'Dark-overlay CTA banner photo' },
         { group: 'About Page', title: 'Advocate Portrait Photo', path: 'aboutPage.portraitImage', fallback: '/images/advocate-portrait.jpg', hint: 'Advocate profile portrait (also used in Mega Menu)' },
         { group: 'About Page', title: 'About Page Header Background', path: 'aboutPage.bannerImage', fallback: '/images/courthouse-scales.jpg', hint: 'Full-width header background on /about' },
+        { group: 'Partner Page', title: 'Chamber Partner Portrait Photo', path: 'partner.photo', fallback: '/images/partner-ash-hadul.png', hint: 'Partner profile portrait (Home Showcase, About & /partner)' },
+        { group: 'Partner Page', title: 'Partner Page Banner Background', path: 'partner.bannerImage', fallback: '/images/courthouse-scales.jpg', hint: 'Full-width header background on /partner' },
         { group: 'Services Page', title: 'Services Page Top Banner', path: 'servicesSection.bannerImage', fallback: '/images/law-desk-gavel.jpg', hint: 'Full-width header background on /services' },
         { group: 'Cases Page', title: 'Cases Page Top Banner', path: 'casesPage.bannerImage', fallback: '/images/law-desk-gavel.jpg', hint: 'Full-width header background on /cases' },
         { group: 'Blog Page', title: 'Blog Page Top Banner', path: 'blogPage.bannerImage', fallback: '/images/tax-advisory-desk.jpg', hint: 'Full-width header background on /blog' },
@@ -2718,6 +2788,24 @@
       });
     });
 
+    // Partner Highlight Pillar Cards Add / Delete
+    const addPHl = document.getElementById('add-partner-hl-btn');
+    if (addPHl) addPHl.addEventListener('click', () => {
+      if (!state.data.partner) state.data.partner = {};
+      if (!Array.isArray(state.data.partner.highlights)) state.data.partner.highlights = [];
+      state.data.partner.highlights.push({ icon: 'Scale', title: 'New Practice Pillar', subtitle: 'Short practice description' });
+      markDirty(); render();
+    });
+    document.querySelectorAll('[data-del-partner-hl]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-del-partner-hl'));
+        if (Array.isArray(state.data.partner?.highlights)) {
+          state.data.partner.highlights.splice(idx, 1);
+          markDirty(); render();
+        }
+      });
+    });
+
     // Partner Experience / Education / Skills Bindings
     const addPExp = document.getElementById('add-partner-exp-btn');
     if (addPExp) addPExp.addEventListener('click', () => {
@@ -2764,6 +2852,26 @@
     bindCommaList('partner-langs-input', 'languages');
     bindCommaList('partner-it-input', 'itSkills');
     bindCommaList('partner-int-input', 'interests');
+
+    const pBnSkillsTa = document.getElementById('partner-bn-skills-textarea');
+    if (pBnSkillsTa) pBnSkillsTa.addEventListener('input', () => {
+      if (!state.data.partner) state.data.partner = {};
+      if (!state.data.partner.bn) state.data.partner.bn = {};
+      state.data.partner.bn.skills = pBnSkillsTa.value.split('\n').map(s => s.trim()).filter(Boolean);
+      markDirty();
+    });
+    const bindBnCommaList = (elId, key) => {
+      const el = document.getElementById(elId);
+      if (el) el.addEventListener('input', () => {
+        if (!state.data.partner) state.data.partner = {};
+        if (!state.data.partner.bn) state.data.partner.bn = {};
+        state.data.partner.bn[key] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+        markDirty();
+      });
+    };
+    bindBnCommaList('partner-bn-langs-input', 'languages');
+    bindBnCommaList('partner-bn-it-input', 'itSkills');
+    bindBnCommaList('partner-bn-int-input', 'interests');
 
     // Safe ZIP Site Updater Controls
     const optData = document.getElementById('upd-opt-data');
