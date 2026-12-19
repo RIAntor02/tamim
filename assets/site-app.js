@@ -234,9 +234,16 @@
 
     if (currentPath === '/about') {
       pageTitle = isBn
-        ? `আমাদের সম্পর্কে | ${s.advocateName || 'অ্যাডভোকেট এস এম মাহমুদুল (তামিম)'} — ${s.siteName || 'Tax & Tech Legal'}`
-        : `About ${s.advocateName || 'Advocate S. M. Mahmudul (Tamim)'} | ${s.siteName || 'Tax & Tech Legal'}`;
+        ? `আমাদের সম্পর্কে | ${s.advocateName || 'অ্যাডভোকেট এস এম মাহমুদুল (তামিম)'} ও পার্টনার — ${s.siteName || 'Tax & Tech Legal'}`
+        : `About ${s.advocateName || 'Advocate S. M. Mahmudul (Tamim)'} & Partner | ${s.siteName || 'Tax & Tech Legal'}`;
       pageDesc = (state.data.aboutPage && state.data.aboutPage.subtitle) || pageDesc;
+    } else if (currentPath === '/partner' || currentPath.startsWith('/partner/')) {
+      const pr = state.data.partner || {};
+      pageTitle = isBn
+        ? `${pr.name || 'আশ-হাদুল ইসলাম চৌধুরী'} — ${pr.designation || 'পার্টনার'} | ${s.siteName || 'Tax & Tech Legal'}`
+        : `${pr.name || 'Ash-Hadul Islam Chowdhury'} — ${pr.designation || 'Partner, Advocate & Income Tax Adviser'} | ${s.siteName || 'Tax & Tech Legal'}`;
+      pageDesc = pr.summary || pageDesc;
+      if (pr.photo) ogImage = resolveAbsoluteUrl(pr.photo, baseOrigin);
     } else if (currentPath === '/services') {
       pageTitle = isBn
         ? `আইনি ও আয়কর সেবাসমূহ (NBR Tax, সাইবার ক্রাইম, ফৌজদারি) | ${s.siteName || 'Tax & Tech Legal'}`
@@ -329,6 +336,7 @@
     if (currentPath !== '/') {
       const routeLabels = {
         '/about': isBn ? 'আমাদের সম্পর্কে' : 'About',
+        '/partner': isBn ? 'চেম্বার পার্টনার' : 'Partner',
         '/services': isBn ? 'সেবাসমূহ' : 'Services',
         '/cases': isBn ? 'কেস স্টাডি' : 'Cases',
         '/blog': isBn ? 'ব্লগ' : 'Blog',
@@ -377,6 +385,7 @@
           longitude: Number(seo.geoLongitude || 90.4125)
         },
         founder: { '@id': baseOrigin + '/#attorney' },
+        employee: (state.data.partner && state.data.partner.enabled !== false) ? [{ '@id': baseOrigin + '/#partner' }] : [],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Legal & Income Tax Services',
@@ -393,6 +402,19 @@
         worksFor: { '@id': baseOrigin + '/#legal-service' },
         url: baseOrigin + '/about'
       },
+      ...((state.data.partner && state.data.partner.enabled !== false) ? [{
+        '@type': 'Person',
+        '@id': baseOrigin + '/#partner',
+        name: state.data.partner.name || 'Ash-Hadul Islam Chowdhury',
+        jobTitle: state.data.partner.designation || 'Partner, Advocate & Income Tax Adviser',
+        alumniOf: 'Islamic University, Kushtia',
+        telephone: state.data.partner.phoneDisplay || '+880 1625-660919',
+        email: state.data.partner.email || 'esmam101@gmail.com',
+        sameAs: state.data.partner.linkedin ? [state.data.partner.linkedin] : undefined,
+        image: resolveAbsoluteUrl(state.data.partner.photo || '/images/partner-ash-hadul.png', baseOrigin),
+        worksFor: { '@id': baseOrigin + '/#legal-service' },
+        url: baseOrigin + '/partner'
+      }] : []),
       {
         '@type': 'WebSite',
         '@id': baseOrigin + '/#website',
@@ -1289,6 +1311,117 @@
     `;
   }
 
+  // ==================== PARTNER SHOWCASE (RIGHT AFTER HERO ON LANDING PAGE) ====================
+  function renderPartnerShowcaseSection() {
+    const p = state.data.partner || {};
+    if (p.enabled === false || !p.name) return '';
+    const highlights = (p.highlights || []).slice(0, 4);
+    const exps = p.experience || [];
+    const curExp = exps.find(x => x.current) || exps[0];
+    const cleanPhone = String(p.phone || '').replace(/[^0-9+]/g, '');
+    const telHref = cleanPhone ? ('tel:' + (cleanPhone.startsWith('+') ? cleanPhone : (cleanPhone.startsWith('88') ? '+' + cleanPhone : '+88' + cleanPhone))) : '';
+    const consultLabel = `${state.lang === 'bn' ? 'পার্টনার পরামর্শ' : 'Partner Consultation'} — ${p.name}`;
+
+    return `
+      <!-- SECTION 1.5: CHAMBER PARTNER SHOWCASE (IMMEDIATELY AFTER HERO) -->
+      <section id="partner-showcase" class="sec-textured relative w-full bg-sec-partner border-t-2 border-[var(--accent-gold)] border-b border-[#DED3BE] py-12 sm:py-16 lg:py-20 overflow-hidden">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+            <!-- Left: Framed Crisp Studio Portrait -->
+            <div class="lg:col-span-4">
+              <div class="partner-portrait-frame rounded-2xl p-3 sm:p-3.5 max-w-[340px] sm:max-w-[360px] mx-auto bg-white">
+                <div class="relative rounded-xl overflow-hidden bg-white border border-slate-200 aspect-[4/4.2]">
+                  <img src="${esc(p.photo || '/images/partner-ash-hadul.png')}" alt="${esc(p.name)}"
+                       class="w-full h-full object-cover object-top" />
+                  <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hero text-gold-light border border-[var(--accent-gold)]/70 text-[10.5px] font-extrabold uppercase tracking-widest shadow-md">
+                    ${icon('ShieldCheck', 'w-3 h-3')} ${esc(p.roleLabel || t('partnerBadge'))}
+                  </span>
+                </div>
+                <div class="pt-4 pb-1 px-1.5 text-center space-y-1">
+                  <h3 class="font-legal text-lg sm:text-xl font-bold text-ink leading-snug">${esc(p.name)}</h3>
+                  <p class="text-xs font-extrabold text-brand">${esc(p.designation)}</p>
+                  <p class="text-[11px] font-medium text-muted">${esc(p.court)}</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-2.5">
+                    ${telHref ? `<a href="${esc(telHref)}" aria-label="Call Partner" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EDF3FC] hover:bg-[#DCE8FA] border border-[#C7D8F4] text-brand text-[11px] font-bold transition-colors">${icon('PhoneCall', 'w-3 h-3')} ${esc(p.phoneDisplay || p.phone)}</a>` : ''}
+                    ${p.linkedin ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="Partner LinkedIn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/25 text-[#0A66C2] text-[11px] font-bold transition-colors">LinkedIn ${icon('ArrowUpRight', 'w-3 h-3')}</a>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Partner Bio, 4 Core Practice Pillars, Credentials Strip & CTAs -->
+            <div class="lg:col-span-8 space-y-5">
+              <div class="space-y-2.5">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#D8C7A4] text-brand text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.18em] shadow-sm">
+                  ${icon('Scale', 'w-3.5 h-3.5 text-gold')} ${esc(p.eyebrow)}
+                </span>
+                <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink leading-tight">
+                  ${esc(p.sectionHeading || p.name)}
+                </h2>
+                <p class="text-sm sm:text-base font-bold text-gold leading-snug">
+                  ${esc(p.designation)} — <span class="text-brand">${esc(p.court)}</span>
+                </p>
+              </div>
+
+              <p class="text-sm sm:text-[15.5px] text-body leading-relaxed">
+                ${esc(p.summary)}
+              </p>
+
+              <!-- 4 Core Expertise Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 pt-1">
+                ${highlights.map((hl, idx) => {
+                  const ac = getAccent('', idx);
+                  return `
+                    <div class="hover-chip flex items-start gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#DFD6C5]">
+                      <span class="w-9 h-9 rounded-lg ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} flex items-center justify-center shrink-0 mt-0.5">
+                        ${icon(hl.icon || 'Scale', 'w-4 h-4')}
+                      </span>
+                      <div class="min-w-0 leading-snug">
+                        <p class="font-legal text-sm font-bold text-ink">${esc(hl.title)}</p>
+                        <p class="text-xs text-muted mt-0.5">${esc(hl.subtitle)}</p>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+
+              <!-- Quick Credentials & Chamber Strip -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/80 border border-[#DFD6C5]">
+                  <span class="text-brand shrink-0">${icon('Award', 'w-4 h-4')}</span>
+                  <span class="font-bold text-ink leading-tight">${esc((p.education && p.education[0]) ? `${p.education[0].degree} (${p.education[0].result}) & ${p.education[1]?.degree || 'LLB'}` : 'LLM & LLB, IU')}</span>
+                </div>
+                ${curExp ? `
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/80 border border-[#DFD6C5]">
+                  <span class="text-gold shrink-0">${icon('Briefcase', 'w-4 h-4')}</span>
+                  <span class="font-bold text-ink leading-tight line-clamp-1">${esc(curExp.org)}</span>
+                </div>` : ''}
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/80 border border-[#DFD6C5]">
+                  <span class="text-emerald-700 shrink-0">${icon('MapPin', 'w-4 h-4')}</span>
+                  <span class="font-bold text-ink leading-tight line-clamp-1">${esc(state.lang === 'bn' ? 'আল-রাজী কমপ্লেক্স, পুরানা পল্টন' : 'Al Razi Complex, Purana Paltan')}</span>
+                </div>
+              </div>
+
+              <!-- Action CTAs -->
+              <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
+                <a href="/partner" data-nav="/partner" class="btn-brand w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center justify-center gap-2">
+                  <span>${esc(t('viewFullPartnerProfile'))}</span>
+                  ${icon('ArrowRight', 'w-4 h-4 text-gold-light')}
+                </a>
+                <button type="button" data-open-consult="${esc(consultLabel)}" class="btn-gold w-full sm:w-auto px-6 py-3 rounded-full text-xs sm:text-sm inline-flex items-center justify-center gap-2">
+                  ${icon('Calendar', 'w-4 h-4')}
+                  <span>${esc(t('consultWithPartner'))}</span>
+                </button>
+                <a href="/about#partner-profile" data-nav="/about#partner-profile" class="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-extrabold text-brand underline px-2 py-1.5">
+                  ${esc(t('viewInAbout'))} ${icon('ArrowUpRight', 'w-3.5 h-3.5')}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
   // ==================== PAGE 1: HOME ====================
   function renderHomePage() {
     const d = state.data;
@@ -1366,6 +1499,8 @@
           </div>
         </div>
       </section>
+
+      ${renderPartnerShowcaseSection()}
 
       <!-- SECTION 2: TRUSTED BY CLIENTS -->
       <section class="sec-textured w-full bg-sec-trusted border-b border-[#DED2BC] py-8">
@@ -1769,6 +1904,95 @@
           </div>
         </div>
       </section>
+
+      ${(() => {
+        const p = state.data.partner || {};
+        if (p.enabled === false || !p.name) return '';
+        const cleanPhone = String(p.phone || '').replace(/[^0-9+]/g, '');
+        const telHref = cleanPhone ? ('tel:' + (cleanPhone.startsWith('+') ? cleanPhone : (cleanPhone.startsWith('88') ? '+' + cleanPhone : '+88' + cleanPhone))) : '';
+        const consultLabel = `${state.lang === 'bn' ? 'পার্টনার পরামর্শ' : 'Partner Consultation'} — ${p.name}`;
+        return `
+        <section id="partner-profile" class="sec-textured scroll-mt-24 py-14 sm:py-20 bg-sec-partner border-b border-[#DED3BE]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="text-center max-w-2xl mx-auto">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#D8C7A4] text-brand text-xs font-extrabold uppercase tracking-widest">
+                ${icon('Users', 'w-3.5 h-3.5 text-gold')} ${esc(p.roleLabel || t('partnerBadge'))}
+              </span>
+              <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-2.5">${esc(p.name)}</h2>
+              <p class="text-sm sm:text-base font-semibold text-brand mt-1">${esc(p.designation)} • ${esc(p.court)}</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              <div class="lg:col-span-4">
+                <div class="partner-portrait-frame rounded-2xl p-3 bg-white max-w-sm mx-auto">
+                  <div class="rounded-xl overflow-hidden bg-white border border-slate-200 aspect-[4/4.2]">
+                    <img src="${esc(p.photo || '/images/partner-ash-hadul.png')}" alt="${esc(p.name)}" class="w-full h-full object-cover object-top" />
+                  </div>
+                  <div class="pt-4 pb-1 px-2 text-center space-y-1.5">
+                    <p class="font-legal text-lg font-bold text-ink">${esc(p.name)}</p>
+                    <p class="text-xs font-extrabold text-brand">${esc(p.designation)}</p>
+                    <p class="text-[11px] text-muted">${esc(p.chamberAddress)}</p>
+                    <div class="flex flex-wrap justify-center gap-2 pt-2">
+                      ${telHref ? `<a href="${esc(telHref)}" class="px-3 py-1.5 rounded-lg bg-[#EDF3FC] border border-[#C7D8F4] text-brand text-xs font-bold inline-flex items-center gap-1">${icon('PhoneCall', 'w-3 h-3')} ${esc(p.phoneDisplay || p.phone)}</a>` : ''}
+                      ${p.email ? `<a href="mailto:${esc(p.email)}" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-ink text-xs font-bold inline-flex items-center gap-1">${icon('Mail', 'w-3 h-3')} Email</a>` : ''}
+                      ${p.linkedin ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#0A66C2]/10 border border-[#0A66C2]/25 text-[#0A66C2] text-xs font-bold inline-flex items-center gap-1">LinkedIn ${icon('ArrowUpRight', 'w-3 h-3')}</a>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white rounded-2xl border border-[#DFD6C5] p-5 sm:p-7 space-y-3 shadow-sm">
+                  <h3 class="font-legal text-lg sm:text-xl font-bold text-ink">${esc(t('partnerSummaryTitle'))}</h3>
+                  <p class="text-sm sm:text-base text-body leading-relaxed">${esc(p.summary)}</p>
+                  <p class="text-xs sm:text-sm text-emerald-900 bg-[#EAF6F1] border border-[#B7DFCC] rounded-xl px-4 py-3 font-medium">
+                    <strong class="font-extrabold">${esc(t('partnerSpecialQualTitle'))}:</strong> ${esc(p.specialQualification)}
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div class="bg-white rounded-2xl border border-[#DFD6C5] p-5 space-y-3 shadow-sm">
+                    <h3 class="font-legal text-base sm:text-lg font-bold text-ink flex items-center gap-2">${icon('Briefcase', 'w-4 h-4 text-gold')} ${esc(t('partnerExperienceHeading'))}</h3>
+                    <div class="space-y-3">
+                      ${(p.experience || []).map(ex => `
+                        <div class="border-l-2 ${ex.current ? 'border-emerald-600' : 'border-slate-300'} pl-3 py-0.5">
+                          <p class="text-sm font-bold text-ink">${esc(ex.role)} ${ex.current ? `<span class="ml-1 text-[10px] font-extrabold text-emerald-700">(${esc(t('presentLabel'))})</span>` : ''}</p>
+                          <p class="text-xs font-semibold text-brand">${esc(ex.org)}</p>
+                          <p class="text-[11px] text-muted">${esc(ex.period)}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl border border-[#DFD6C5] p-5 space-y-3 shadow-sm">
+                    <h3 class="font-legal text-base sm:text-lg font-bold text-ink flex items-center gap-2">${icon('Award', 'w-4 h-4 text-brand')} ${esc(t('partnerEducationHeading'))}</h3>
+                    <div class="space-y-2.5">
+                      ${(p.education || []).slice(0, 4).map(ed => `
+                        <div class="flex items-start justify-between gap-2 border-b border-slate-100 last:border-0 pb-2 last:pb-0">
+                          <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-ink">${esc(ed.degree)}</p>
+                            <p class="text-[11px] text-muted">${esc(ed.institution)}</p>
+                          </div>
+                          <span class="text-[11px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shrink-0">${esc(ed.year)} • ${esc(ed.result)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                  <a href="/partner" data-nav="/partner" class="btn-brand w-full sm:w-auto px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2">
+                    <span>${esc(t('viewFullPartnerProfile'))}</span> ${icon('ArrowRight', 'w-4 h-4 text-gold-light')}
+                  </a>
+                  <button type="button" data-open-consult="${esc(consultLabel)}" class="btn-gold w-full sm:w-auto px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2">
+                    ${icon('Calendar', 'w-4 h-4')} ${esc(t('consultWithPartner'))}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+      })()}
 
       <section class="sec-textured py-14 sm:py-20 bg-sec-why">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2204,6 +2428,186 @@
     `;
   }
 
+  // ==================== PAGE 8: DEDICATED PARTNER PROFILE (/partner) ====================
+  function renderPartnerPage() {
+    const p = state.data.partner || {};
+    const s = state.data.settings || {};
+    if (p.enabled === false || !p.name) {
+      return `
+        <div class="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4 bg-sec-partner">
+          <h1 class="font-legal text-2xl sm:text-3xl font-bold text-ink">${esc(t('partnerBadge'))}</h1>
+          <a href="/about" data-nav="/about" class="btn-brand px-6 py-2.5 rounded-full text-sm">${esc(t('backToAbout'))}</a>
+        </div>`;
+    }
+    const cleanPhone = String(p.phone || '').replace(/[^0-9+]/g, '');
+    const telHref = cleanPhone ? ('tel:' + (cleanPhone.startsWith('+') ? cleanPhone : (cleanPhone.startsWith('88') ? '+' + cleanPhone : '+88' + cleanPhone))) : '';
+    const consultLabel = `${state.lang === 'bn' ? 'পার্টনার পরামর্শ' : 'Partner Consultation'} — ${p.name}`;
+
+    return `
+      <!-- Top Editorial Hero -->
+      <section class="sec-textured relative overflow-hidden bg-hero text-white border-b-2 border-[var(--accent-gold)] py-12 sm:py-16">
+        <div class="bg-photo-layer">
+          <img src="/images/courthouse-scales.jpg" alt="" />
+          <div class="scrim-dark-banner"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+          <a href="/about" data-nav="/about" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold-light hover:underline mb-6">
+            ${icon('ArrowLeft', 'w-4 h-4')} ${esc(t('backToAbout'))}
+          </a>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="lg:col-span-4">
+              <div class="partner-portrait-frame bg-white p-3 rounded-2xl max-w-[340px] mx-auto">
+                <div class="rounded-xl overflow-hidden bg-white border border-slate-200 aspect-[4/4.2]">
+                  <img src="${esc(p.photo || '/images/partner-ash-hadul.png')}" alt="${esc(p.name)}" class="w-full h-full object-cover object-top" />
+                </div>
+                <div class="pt-3.5 pb-1 px-2 text-center">
+                  <p class="font-legal text-lg font-bold text-ink">${esc(p.name)}</p>
+                  <p class="text-xs font-extrabold text-brand mt-0.5">${esc(p.roleLabel || t('partnerBadge'))} • ${esc(s.siteName)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-4 sm:space-y-5">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-[var(--accent-gold)]/65 text-gold-light text-xs font-bold uppercase tracking-widest">
+                ${icon('ShieldCheck', 'w-3.5 h-3.5')} ${esc(p.eyebrow)}
+              </span>
+              <h1 class="font-legal text-3xl sm:text-5xl font-bold text-white leading-tight">${esc(p.name)}</h1>
+              <p class="text-gold-light font-semibold text-base sm:text-lg">${esc(p.designation)} • ${esc(p.court)}</p>
+              <p class="text-slate-200 text-sm sm:text-base leading-relaxed max-w-3xl">${esc(p.summary)}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs sm:text-sm text-white">
+                <div class="flex items-start gap-2.5 bg-white/10 border border-white/20 rounded-xl p-3.5">
+                  ${icon('MapPin', 'w-4 h-4 text-gold-light shrink-0 mt-0.5')}
+                  <span><strong class="block text-gold-light text-[11px] uppercase">${esc(t('partnerChamberLabel'))}</strong>${esc(p.chamberAddress)}</span>
+                </div>
+                <div class="flex items-start gap-2.5 bg-white/10 border border-white/20 rounded-xl p-3.5">
+                  ${icon('Mail', 'w-4 h-4 text-gold-light shrink-0 mt-0.5')}
+                  <span class="min-w-0"><strong class="block text-gold-light text-[11px] uppercase">${esc(t('emailLabel'))}</strong><a href="mailto:${esc(p.email)}" class="break-all hover:underline">${esc(p.email)}</a></span>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
+                <button type="button" data-open-consult="${esc(consultLabel)}" class="btn-gold w-full sm:w-auto px-6 py-3 rounded-full text-sm inline-flex items-center justify-center gap-2">
+                  ${icon('Calendar', 'w-4 h-4')} ${esc(t('consultWithPartner'))}
+                </button>
+                ${telHref ? `<a href="${esc(telHref)}" class="w-full sm:w-auto px-6 py-3 rounded-full bg-white text-ink font-bold text-sm inline-flex items-center justify-center gap-2">${icon('PhoneCall', 'w-4 h-4 text-brand')} ${esc(p.phoneDisplay || p.phone)}</a>` : ''}
+                ${p.linkedin ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-full bg-[#0A66C2] text-white font-bold text-sm inline-flex items-center justify-center gap-2 border border-white/20">LinkedIn ${icon('ArrowUpRight', 'w-4 h-4')}</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Career Objective & Special Qualification -->
+      <section class="sec-textured py-12 bg-white border-b border-line">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="min-card rounded-2xl p-6 sm:p-7 space-y-2.5 bg-[#FAF8F3] border-[#DFD6C5]">
+            <div class="flex items-center gap-2.5 text-brand">
+              <span class="w-9 h-9 rounded-lg bg-[#EDF3FC] border border-[#C7D8F4] flex items-center justify-center">${icon('Scale', 'w-4 h-4')}</span>
+              <h2 class="font-legal text-lg sm:text-xl font-bold text-ink">${esc(t('partnerObjectiveTitle'))}</h2>
+            </div>
+            <p class="text-sm text-body leading-relaxed">${esc(p.objective)}</p>
+          </div>
+          <div class="min-card rounded-2xl p-6 sm:p-7 space-y-2.5 bg-[#ECF3EE] border-[#C9DBD0]">
+            <div class="flex items-center gap-2.5 text-emerald-800">
+              <span class="w-9 h-9 rounded-lg bg-white border border-[#B7DFCC] flex items-center justify-center">${icon('Award', 'w-4 h-4')}</span>
+              <h2 class="font-legal text-lg sm:text-xl font-bold text-ink">${esc(t('partnerSpecialQualTitle'))}</h2>
+            </div>
+            <p class="text-sm text-body leading-relaxed">${esc(p.specialQualification)}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Work Experience Timeline & Core Skills -->
+      <section class="sec-textured py-14 sm:py-16 bg-sec-partner border-b border-[#DED3BE]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <!-- Experience Timeline -->
+          <div class="lg:col-span-5 space-y-5">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(p.roleLabel || t('partnerBadge'))}</p>
+              <h2 class="font-legal text-2xl sm:text-3xl font-bold text-ink mt-1">${esc(t('partnerExperienceHeading'))}</h2>
+            </div>
+            <div class="relative pl-6 border-l-2 border-[var(--accent-gold)]/55 space-y-5">
+              ${(p.experience || []).map(ex => `
+                <div class="relative bg-white rounded-xl border border-[#DFD6C5] p-4 sm:p-5 shadow-sm">
+                  <span class="partner-timeline-dot absolute -left-[33px] top-5 w-3.5 h-3.5 rounded-full ${ex.current ? 'bg-emerald-600' : 'bg-[var(--accent-gold)]'} border-2 border-white"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <h3 class="font-legal text-base font-bold text-ink">${esc(ex.role)}</h3>
+                    ${ex.current ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase">${esc(t('presentLabel'))}</span>` : ''}
+                  </div>
+                  <p class="text-sm font-bold text-brand">${esc(ex.org)}</p>
+                  <p class="text-xs text-muted font-medium mt-1 inline-flex items-center gap-1.5">${icon('Calendar', 'w-3.5 h-3.5 text-gold')} ${esc(ex.period)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Core Legal & Tax Skills -->
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">Practice Capabilities</p>
+              <h2 class="font-legal text-2xl sm:text-3xl font-bold text-ink mt-1">${esc(t('partnerSkillsHeading'))}</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${(p.skills || []).map((sk, idx) => {
+                const ac = getAccent('', idx);
+                return `
+                  <div class="hover-chip bg-white rounded-xl border border-[#DFD6C5] p-4 flex items-start gap-3">
+                    <span class="w-8 h-8 rounded-lg ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} flex items-center justify-center shrink-0 mt-0.5">${icon('CheckCircle2', 'w-4 h-4')}</span>
+                    <p class="text-sm text-ink font-semibold leading-relaxed">${esc(sk)}</p>
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <!-- Languages, IT Skills & Interests -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+              <div class="bg-white rounded-xl border border-[#DFD6C5] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-brand mb-2">${esc(t('partnerLanguagesTitle'))}</p>
+                <div class="flex flex-wrap gap-1.5">${(p.languages || []).map(x => `<span class="px-2.5 py-1 rounded-md bg-[#EDF3FC] text-brand text-xs font-bold">${esc(x)}</span>`).join('')}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-[#DFD6C5] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-gold mb-2">${esc(t('partnerItSkillsTitle'))}</p>
+                <div class="flex flex-wrap gap-1.5">${(p.itSkills || []).map(x => `<span class="px-2.5 py-1 rounded-md bg-[#FBF4E4] text-[#8A5A10] text-xs font-bold">${esc(x)}</span>`).join('')}</div>
+              </div>
+              <div class="bg-white rounded-xl border border-[#DFD6C5] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 mb-2">${esc(t('partnerInterestsTitle'))}</p>
+                <div class="flex flex-wrap gap-1.5">${(p.interests || []).map(x => `<span class="px-2.5 py-1 rounded-md bg-[#EAF6F1] text-emerald-800 text-xs font-bold">${esc(x)}</span>`).join('')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Academic Qualifications -->
+      <section class="sec-textured py-14 sm:py-16 bg-sec-why">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="text-center max-w-2xl mx-auto">
+            <p class="text-xs uppercase tracking-[0.22em] text-emerald-800 font-extrabold">Academic Background</p>
+            <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-1.5">${esc(t('partnerEducationHeading'))}</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${(p.education || []).map((ed, idx) => {
+              const ac = getAccent('', idx);
+              return `
+                <div class="min-card rounded-2xl p-5 flex flex-col justify-between bg-white">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-1 rounded-md ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} text-xs font-extrabold">${esc(ed.year)}</span>
+                      <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold">${esc(ed.result)}</span>
+                    </div>
+                    <h3 class="font-legal text-lg font-bold text-ink">${esc(ed.degree)}</h3>
+                    <p class="text-xs font-semibold text-muted">${esc(ed.major)}</p>
+                  </div>
+                  <p class="text-xs font-bold text-brand pt-3.5 mt-4 border-t border-slate-200">${esc(ed.institution)}</p>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ==================== MODALS ====================
   function renderModalsHtml() {
     const s = state.data.settings || {};
@@ -2259,6 +2663,7 @@
                   <div>
                     <label class="block text-xs font-bold text-ink mb-1.5">${esc(t('practiceAreaLabel'))}</label>
                     <select name="service" class="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-300 text-sm text-ink focus:outline-none focus:border-[var(--brand-primary)] focus:bg-white">
+                      ${(state.consultService && !services.some(sv => sv.title === state.consultService)) ? `<option value="${esc(state.consultService)}" selected>${esc(state.consultService)}</option>` : ''}
                       ${services.map(sv => `<option value="${esc(sv.title)}" ${state.consultService === sv.title ? 'selected' : ''}>${esc(sv.title)}</option>`).join('')}
                       <option value="${esc(t('otherLegalMatter'))}">${esc(t('otherLegalMatter'))}</option>
                     </select>
@@ -2431,6 +2836,7 @@
   // ==================== PERSISTENT SHELL MOUNTING ====================
   function renderRoute() {
     if (state.path === '/about') return renderAboutPage();
+    if (state.path === '/partner' || state.path.startsWith('/partner/')) return renderPartnerPage();
     if (state.path === '/services') return renderServicesPage();
     if (state.path === '/cases') return renderCasesPage();
     if (state.path === '/blog') return renderBlogPage();

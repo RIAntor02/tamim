@@ -73,6 +73,13 @@ if ($type === 'llms') {
     $out[] = "- **Bar & Tax Enrollments**: Advocate, Judge Court, Dhaka; Income Tax Lawyer (ITP of National Board of Revenue — NBR); Member, Dhaka Bar Association";
     $out[] = "- **Consultation Fee**: {$fee} (WhatsApp & Direct Chamber)";
     $out[] = "- **Primary Chamber**: {$chamber1}";
+    if (!empty($data['partner']) && is_array($data['partner']) && (!isset($data['partner']['enabled']) || $data['partner']['enabled'] !== false)) {
+        $pName = isset($data['partner']['name']) ? $data['partner']['name'] : 'Ash-Hadul Islam Chowdhury';
+        $pDesig = isset($data['partner']['designation']) ? $data['partner']['designation'] : 'Partner • Advocate & Income Tax Adviser';
+        $pCourt = isset($data['partner']['court']) ? $data['partner']['court'] : 'District and Session Judge Court, Dhaka';
+        $pCham = isset($data['partner']['chamberAddress']) ? $data['partner']['chamberAddress'] : '';
+        $out[] = "- **Chamber Partner**: {$pName} — {$pDesig}, {$pCourt}" . ($pCham !== '' ? " ({$pCham})" : '');
+    }
     if ($chamber2 !== '') {
         $out[] = "- **Evening / Second Chamber**: {$chamber2}";
     }
@@ -95,6 +102,9 @@ if ($type === 'llms') {
     $out[] = "## Primary Website Pages";
     $out[] = "- [Home]({$baseUrl}/): Overview of Tax, Cyber Crime, Online Fraud & Judge Court Representation";
     $out[] = "- [About Advocate]({$baseUrl}/about): Academic qualifications, NBR ITP credentials & courtroom background";
+    if (!empty($data['partner']) && is_array($data['partner']) && (!isset($data['partner']['enabled']) || $data['partner']['enabled'] !== false)) {
+        $out[] = "- [Chamber Partner]({$baseUrl}/partner): Profile, work experience, academic qualifications & core legal/tax expertise";
+    }
     $out[] = "- [Legal Services]({$baseUrl}/services): Complete list of Income Tax, Cyber Law & Litigation services";
     $out[] = "- [Case Studies]({$baseUrl}/cases): Representative legal & tax outcomes";
     $out[] = "- [Legal Insights & Blog]({$baseUrl}/blog): Guides on Bangladesh Income Tax & Cyber Security Law";
@@ -142,6 +152,7 @@ $today = gmdate('Y-m-d');
 $staticRoutes = array(
     array('path' => '/', 'priority' => '1.0', 'changefreq' => 'weekly'),
     array('path' => '/about', 'priority' => '0.85', 'changefreq' => 'monthly'),
+    array('path' => '/partner', 'priority' => '0.85', 'changefreq' => 'monthly'),
     array('path' => '/services', 'priority' => '0.95', 'changefreq' => 'weekly'),
     array('path' => '/cases', 'priority' => '0.80', 'changefreq' => 'weekly'),
     array('path' => '/blog', 'priority' => '0.85', 'changefreq' => 'daily'),

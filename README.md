@@ -1,17 +1,15 @@
-# Tax & Tech Legal — Chambers Website & Serverless CMS (GitHub + Vercel Ready)
+# Tax & Tech Legal (v24) — GitHub + Vercel Ready with Chamber Partner Profile
 
-Full-featured bilingual (**English / বাংলা**) legal & income tax chambers web application for **Advocate S. M. Mahmudul (Tamim)**, engineered for seamless GitHub + Vercel deployment as well as traditional PHP hosting.
+Full-featured bilingual (**English / বাংলা**) legal & income tax chambers web application led by **Advocate S. M. Mahmudul (Tamim)** with Chamber Partner **Ash-Hadul Islam Chowdhury**, engineered for seamless GitHub + Vercel deployment as well as traditional PHP hosting.
 
-## Key Features
-- **Full-Screen Hero & Balanced Editorial Sections**: Responsive `100vh` Hero section with proportional chamber sections, smart 20%-reveal video autoplay on desktop, and mobile-optimized inline video playback.
-- **Permanent GitHub + Vercel Sync**: All edits made in `/tech` (pages, blog posts, services, logo, GA4 tag, Meta Pixel, SEO/GEO settings, and admin credentials) can sync directly to `data/site-data.json` and `uploads/` in your GitHub repository so changes persist across Vercel cold starts and redeployments.
-- **One-Click Full Live Site ZIP Export & Safe ZIP Updater**: Export the entire live website (including all edits and uploaded media) as a portable `.zip` archive anytime.
-- **Technical SEO, Bilingual `hreflang`, GEO (`/llms.txt`) & Analytics**: Dynamic `/sitemap.xml`, `/robots.txt`, `/llms.txt`, JSON-LD `@graph` schema, GA4, Meta Pixel, GTM, and Search Console verification.
+## What's New in v24
+- **Chamber Partner Showcase on Landing Page (`/#partner-showcase`)**: Placed directly after the full-screen Hero section (before Trusted By Clients), featuring Partner **Ash-Hadul Islam Chowdhury** (studio portrait, designation, court affiliation, 4 core legal/tax pillars, quick credentials strip, LinkedIn & phone contact, and CTAs).
+- **Partner Profile in About Page (`/about#partner-profile`)**: Keeps Advocate S. M. Mahmudul (Tamim) at the top of `/about` and adds Ash-Hadul Islam Chowdhury's full profile, photo, work experience, and academic qualifications below the stats strip.
+- **Dedicated Partner Profile Page (`/partner`)**: Full career objective, special qualification, work experience timeline, core skills, academic qualifications, languages, IT skills, interests, and direct partner consultation booking.
+- **Admin Partner Editor (`/tech` → Pages & Sections → Partner Page)**: Edit partner details, upload photo, toggle partner visibility site-wide, and manage experience, education, and skills with permanent GitHub/Vercel sync.
+- **SEO, GEO & Bilingual Support**: Full English/Bengali (`EN | বাংলা`) switching, `LegalService` + `Person` JSON-LD `@graph` schema including Partner, `/sitemap.xml`, and `/llms.txt` updates.
 
-## GitHub + Vercel Deployment & Permanent Storage Setup
-1. Extract and push all files to your GitHub repository (`main` branch) and import the repository in Vercel.
-2. Open `https://your-domain.vercel.app/tech` and log in (`smtamim` / `tamimbhai`).
-3. To make all `/tech` edits persist permanently in GitHub automatically, add these Environment Variables in **Vercel Project Settings -> Environment Variables** (or configure them in `/tech` -> **Theme & Settings**):
-   - `GITHUB_TOKEN`: GitHub Personal Access Token with **Contents: Read and write** permission
-   - `GITHUB_REPO`: `your-username/your-repo-name`
-   - `GITHUB_BRANCH`: `main`
+## Deployment & Credentials
+1. Extract and push all files to your GitHub repository (`main` branch) and import/update in Vercel (or open in Antigravity and push directly to GitHub).
+2. Admin Panel: `/tech` (`smtamim` / `tamimbhai`).
+3. Footer Credit: `R I Antor` (`https://antor.page.gd/`).

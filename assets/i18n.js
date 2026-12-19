@@ -128,7 +128,25 @@
       muteVideo: 'Mute Sound',
       facebook: 'Facebook',
       linkedin: 'LinkedIn',
-      youtube: 'YouTube'
+      youtube: 'YouTube',
+      // Partner Section & Page
+      partnerBadge: 'Chamber Partner',
+      viewFullPartnerProfile: 'View Full Partner Profile',
+      consultWithPartner: 'Consult with Partner',
+      backToAbout: 'Back to About & Leadership',
+      partnerExperienceHeading: 'Work Experience',
+      partnerEducationHeading: 'Academic Qualifications',
+      partnerSkillsHeading: 'Core Legal & Tax Expertise',
+      partnerSpecialQualTitle: 'Special Qualification',
+      partnerSummaryTitle: 'Professional Summary',
+      partnerObjectiveTitle: 'Career Objective',
+      partnerChamberLabel: 'Partner Chamber',
+      partnerLanguagesTitle: 'Languages',
+      partnerItSkillsTitle: 'IT & Office Skills',
+      partnerInterestsTitle: 'Interests',
+      presentLabel: 'Present',
+      partnerProfileLink: 'Chamber Partner',
+      viewInAbout: 'View in About'
     },
     bn: {
       // Header & Mega Menus
@@ -258,7 +276,25 @@
       muteVideo: 'সাউন্ড বন্ধ করুন',
       facebook: 'ফেসবুক',
       linkedin: 'লিংকডইন',
-      youtube: 'ইউটিউব'
+      youtube: 'ইউটিউব',
+      // Partner Section & Page
+      partnerBadge: 'চেম্বার পার্টনার',
+      viewFullPartnerProfile: 'সম্পূর্ণ প্রোফাইল দেখুন',
+      consultWithPartner: 'পার্টনারের সাথে পরামর্শ',
+      backToAbout: 'অ্যাবাউট পেজে ফিরে যান',
+      partnerExperienceHeading: 'কর্মঅভিজ্ঞতা',
+      partnerEducationHeading: 'শিক্ষাগত যোগ্যতা',
+      partnerSkillsHeading: 'মূল আইনি ও আয়কর দক্ষতা',
+      partnerSpecialQualTitle: 'বিশেষ দক্ষতা ও যোগ্যতা',
+      partnerSummaryTitle: 'পেশাগত পরিচিতি',
+      partnerObjectiveTitle: 'ক্যারিয়ার উদ্দেশ্য',
+      partnerChamberLabel: 'পার্টনার চেম্বার',
+      partnerLanguagesTitle: 'ভাষাগত দক্ষতা',
+      partnerItSkillsTitle: 'আইটি দক্ষতা',
+      partnerInterestsTitle: 'আগ্রহ ও শখ',
+      presentLabel: 'বর্তমান',
+      partnerProfileLink: 'চেম্বার পার্টনার',
+      viewInAbout: 'অ্যাবাউট পেজে দেখুন'
     }
   };
 
@@ -439,6 +475,48 @@
         { title: 'ন্যায়বিচারে', subtitle: 'অঙ্গীকারবদ্ধ' }
       ]
     },
+    partner: {
+      eyebrow: 'চেম্বার পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার',
+      sectionHeading: 'আশ-হাদুল ইসলাম চৌধুরী',
+      sectionSubtitle: 'কোর্ট প্র্যাকটিস, কর্পোরেট ও ব্যাংকিং ডকুমেন্টেশন, প্রপার্টি ভেটিং এবং ব্যক্তিগত আয়কর পরামর্শে দক্ষ চেম্বার পার্টনার।',
+      name: 'আশ-হাদুল ইসলাম চৌধুরী',
+      roleLabel: 'পার্টনার',
+      designation: 'পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার',
+      court: 'জেলা ও দায়রা জজ আদালত, ঢাকা',
+      chamberAddress: 'রুম নং ৮০৫, আল-রাজী কমপ্লেক্স, পুরানা পল্টন, ঢাকা',
+      currentRole: 'অ্যাসোসিয়েট, ফ্যালকন লিগ্যাল অ্যান্ড ট্যাক্স সলিউশন (০১ জানুয়ারি ২০২৫ – বর্তমান)',
+      summary: 'কোর্ট প্র্যাকটিস, কর্পোরেট আইনি বিষয়াবলি, আয়কর এবং আইনি ডকুমেন্টেশনে অভিজ্ঞ পেশাদার আইনজীবী। কার্যকর সুশাসন ও কমপ্লায়েন্স নিশ্চিত করতে আইনি গবেষণা, ব্যাংকিং ও রিয়েল এস্টেট ডকুমেন্ট ভেটিং এবং সমস্যা সমাধানে বিশেষভাবে দক্ষ।',
+      objective: 'বাংলাদেশের ব্যক্তি, কর্পোরেট প্রতিষ্ঠান ও আর্থিক প্রতিষ্ঠানে কার্যকর সুশাসন ও আইনি কমপ্লায়েন্স নিশ্চিত করতে কর্পোরেট-আর্থিক আইন, কোর্ট প্র্যাকটিস ও ডকুমেন্টেশনের অভিজ্ঞতা প্রয়োগ করা।',
+      specialQualification: 'আদালত প্র্যাকটিস ও আইনি প্রক্রিয়ায় অত্যন্ত দক্ষ; মামলা পরিচালনা (Case Management), ব্যাংকিং ও কর্পোরেট সিকিউরিটি ডকুমেন্ট তৈরি, জমির কাগজপত্র ভেটিং, লিগ্যাল ওপিনিয়ন প্রদান এবং ব্যক্তিগত আয়কর রিটার্ন প্রস্তুতকরণে বিশেষ অভিজ্ঞ।',
+      highlights: [
+        { icon: 'Gavel', title: 'দেওয়ানি ও ফৌজদারি মামলা', subtitle: 'প্লিডিংস ড্রাফটিং ও ঢাকা আদালতে প্রতিনিধিত্ব' },
+        { icon: 'FileText', title: 'প্রপার্টি ভেটিং ও ওপিনিয়ন', subtitle: 'দলিল যাচাই, চুক্তিপত্র ও লিগ্যাল ওপিনিয়ন' },
+        { icon: 'Landmark', title: 'ব্যাংকিং ও কর্পোরেট ডকুমেন্ট', subtitle: 'সিকিউরিটি ডকুমেন্টেশন ও কমপ্লায়েন্স পরামর্শ' },
+        { icon: 'FileSpreadsheet', title: 'আয়কর রিটার্ন ও ট্যাক্স', subtitle: 'ব্যক্তিগত ইনকাম ট্যাক্স রিটার্ন ও ফাইলিং' }
+      ],
+      experience: [
+        { id: 'pexp-1', role: 'অ্যাসোসিয়েট', org: 'ফ্যালকন লিগ্যাল অ্যান্ড ট্যাক্স সলিউশন', period: '০১ জানুয়ারি ২০২৫ – বর্তমান', current: true },
+        { id: 'pexp-2', role: 'জুনিয়র অ্যাসোসিয়েট', org: 'নাজমুল হক অ্যান্ড অ্যাসোসিয়েটস', period: '০২/১১/২০২৩ – ০৬/০৭/২০২৪', current: false },
+        { id: 'pexp-3', role: 'লিগ্যাল অ্যাসোসিয়েট', org: 'আশিক অ্যান্ড অ্যাসোসিয়েটস', period: '০১/০৭/২০২৩ – ০১/১১/২০২৩', current: false }
+      ],
+      education: [
+        { id: 'pedu-1', degree: 'এলএল.এম', major: 'মেজর: আইন', result: 'সিজিপিএ ৩.৪৩', year: '২০২৪', institution: 'ইসলামী বিশ্ববিদ্যালয়, কুষ্টিয়া' },
+        { id: 'pedu-2', degree: 'এলএল.বি', major: 'মেজর: আইন', result: 'সিজিপিএ ৩.২৮', year: '২০২৩', institution: 'ইসলামী বিশ্ববিদ্যালয়, কুষ্টিয়া' },
+        { id: 'pedu-3', degree: 'এইচএসসি', major: 'ব্যবসায় শিক্ষা (চট্টগ্রাম বোর্ড)', result: 'জিপিএ ৪.৮৩', year: '২০১৬', institution: 'সরকারি কমার্স কলেজ, চট্টগ্রাম' },
+        { id: 'pedu-4', degree: 'এসএসসি', major: 'ব্যবসায় শিক্ষা (চট্টগ্রাম বোর্ড)', result: 'জিপিএ ৫.০০', year: '২০১৪', institution: 'আগ্রাবাদ সরকারি কলোনি উচ্চ বিদ্যালয়, চট্টগ্রাম' }
+      ],
+      skills: [
+        'দেওয়ানি ও ফৌজদারি মামলা পরিচালনা, প্লিডিংস ড্রাফটিং এবং আদালতে মক্কেলদের প্রতিনিধিত্ব।',
+        'জমি ও সম্পত্তির দলিলপত্র ভেটিং এবং লিখিত লিগ্যাল ওপিনিয়ন প্রদান।',
+        'ব্যাংকিং, কর্পোরেট ও আর্থিক প্রতিষ্ঠানের বিভিন্ন সিকিউরিটি ডকুমেন্ট প্রস্তুত।',
+        'দেওয়ানি, সম্পত্তি, কর্পোরেট, ব্যাংকিং ও রিয়েল এস্টেট সংশ্লিষ্ট দলিল ও চুক্তিপত্র ড্রাফটিং ও ভেটিং।',
+        'অ্যাসাইলাম (Asylum) সম্পর্কিত আইনি বিষয়াবলি ও পরামর্শ।',
+        'আয়কর খাতে প্র্যাকটিস — বিশেষত ব্যক্তিগত ইনকাম ট্যাক্স রিটার্ন প্রস্তুত ও দাখিল।'
+      ],
+      languages: ['বাংলা', 'ইংরেজি'],
+      itSkills: ['এমএস ওয়ার্ড', 'এমএস এক্সেল', 'উইন্ডোজ'],
+      interests: ['বই পড়া', 'ভ্রমণ']
+    },
     aboutPage: {
       eyebrow: 'অ্যাডভোকেট পরিচিতি',
       heading: 'অ্যাডভোকেট এস. এম. মাহমুদুল (তামিম)',
@@ -604,6 +682,7 @@
       quickLinksByHref: {
         '/': 'হোম',
         '/about': 'অ্যাডভোকেট পরিচিতি',
+        '/partner': 'চেম্বার পার্টনার',
         '/services': 'আইনি সেবাসমূহ',
         '/cases': 'কেস স্টাডি',
         '/blog': 'আইনি ব্লগ',
@@ -674,6 +753,30 @@
         BN_DATA.whyChoose.items[i] ? Object.assign({}, it, BN_DATA.whyChoose.items[i]) : it
       )
     });
+
+    if (d.partner) {
+      d.partner = Object.assign({}, d.partner, {
+        eyebrow: BN_DATA.partner.eyebrow,
+        sectionHeading: BN_DATA.partner.sectionHeading,
+        sectionSubtitle: BN_DATA.partner.sectionSubtitle,
+        name: BN_DATA.partner.name,
+        roleLabel: BN_DATA.partner.roleLabel,
+        designation: BN_DATA.partner.designation,
+        court: BN_DATA.partner.court,
+        chamberAddress: BN_DATA.partner.chamberAddress,
+        currentRole: BN_DATA.partner.currentRole,
+        summary: BN_DATA.partner.summary,
+        objective: BN_DATA.partner.objective,
+        specialQualification: BN_DATA.partner.specialQualification,
+        highlights: (d.partner.highlights || []).map((hl, i) => BN_DATA.partner.highlights[i] ? Object.assign({}, hl, BN_DATA.partner.highlights[i]) : hl),
+        experience: (d.partner.experience || []).map((ex, i) => BN_DATA.partner.experience[i] ? Object.assign({}, ex, BN_DATA.partner.experience[i]) : ex),
+        education: (d.partner.education || []).map((ed, i) => BN_DATA.partner.education[i] ? Object.assign({}, ed, BN_DATA.partner.education[i]) : ed),
+        skills: BN_DATA.partner.skills,
+        languages: BN_DATA.partner.languages,
+        itSkills: BN_DATA.partner.itSkills,
+        interests: BN_DATA.partner.interests
+      });
+    }
 
     d.aboutPage = Object.assign({}, d.aboutPage, {
       eyebrow: BN_DATA.aboutPage.eyebrow,

@@ -604,6 +604,11 @@ window.DEFAULT_SITE_DATA = {
         "href": "/about"
       },
       {
+        "id": "fl-partner",
+        "label": "Chamber Partner",
+        "href": "/partner"
+      },
+      {
         "id": "fl-3",
         "label": "Legal Services",
         "href": "/services"
@@ -725,8 +730,8 @@ window.DEFAULT_SITE_DATA = {
     "seoTitle": "Tax & Tech Legal | Advocate S. M. Mahmudul (Tamim) — Tax, Digital Law & Cyber Crimes",
     "seoDescription": "Trusted legal consultancy & courtroom representation by Advocate S. M. Mahmudul (Tamim) — LL.B (Hon's), LL.M (1st Class), IU, Advocate Judge Court Dhaka & Income Tax Lawyer (ITP of NBR). Consultation Fee: BDT 1,000.",
     "canonicalBaseUrl": "",
-    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal",
-    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল",
+    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal, Ash-Hadul Islam Chowdhury Advocate, Purana Paltan Income Tax Adviser",
+    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল, আশ-হাদুল ইসলাম চৌধুরী অ্যাডভোকেট",
     "ogImage": "/images/hero-banner.jpg",
     "robotsIndex": true,
     "priceRange": "BDT 1,000",
@@ -755,5 +760,125 @@ window.DEFAULT_SITE_DATA = {
     "trackConversions": true,
     "customHeadScripts": "",
     "customBodyScripts": ""
+  },
+  "partner": {
+    "enabled": true,
+    "eyebrow": "CHAMBER PARTNER • ADVOCATE & INCOME TAX ADVISER",
+    "sectionHeading": "Ash-Hadul Islam Chowdhury",
+    "sectionSubtitle": "Dedicated legal partner supporting courtroom advocacy, corporate & banking documentation, property vetting, and individual income tax advisory.",
+    "name": "Ash-Hadul Islam Chowdhury",
+    "roleLabel": "Partner",
+    "designation": "Partner • Advocate & Income Tax Adviser",
+    "court": "District and Session Judge Court, Dhaka",
+    "photo": "/images/partner-ash-hadul.png",
+    "phone": "01625660919",
+    "phoneDisplay": "+880 1625-660919",
+    "email": "esmam101@gmail.com",
+    "linkedin": "https://linkedin.com/in/ash-hadul-islam-chowdhury",
+    "chamberAddress": "Room no. 805, Al Razi Complex, Purana Paltan, Dhaka",
+    "currentRole": "Associate at Falcon Legal & Tax Solution (01 January 2025 – Present)",
+    "summary": "An experienced legal professional specializing in court practice, corporate legal affairs, income tax, and documentation. Proficient in legal research, compliance, and problem-solving to drive effective governance across litigation, corporate, banking, and real estate operations in Bangladesh.",
+    "objective": "To apply extensive experience in corporate and financial legal affairs, court practice, and documentation to support effective governance and compliance in reputable organizations across Bangladesh.",
+    "specialQualification": "Highly proficient in court practice and legal procedures, experienced in case management, drafting banking and corporate security documents, vetting property papers, providing legal opinions, and income tax return preparation.",
+    "highlights": [
+      {
+        "icon": "Gavel",
+        "title": "Civil & Criminal Litigation",
+        "subtitle": "Drafting pleadings & Dhaka court representation"
+      },
+      {
+        "icon": "FileText",
+        "title": "Property Vetting & Opinion",
+        "subtitle": "Deed verification, agreements & legal opinions"
+      },
+      {
+        "icon": "Landmark",
+        "title": "Banking & Corporate Docs",
+        "subtitle": "Security documentation & compliance advisory"
+      },
+      {
+        "icon": "FileSpreadsheet",
+        "title": "Income Tax Returns",
+        "subtitle": "Individual taxation & compliance filing"
+      }
+    ],
+    "experience": [
+      {
+        "id": "pexp-1",
+        "role": "Associate",
+        "org": "Falcon Legal & Tax Solution",
+        "period": "01 January 2025 – Present",
+        "current": true
+      },
+      {
+        "id": "pexp-2",
+        "role": "Junior Associate",
+        "org": "Nazmul Haque and Associates",
+        "period": "02/11/2023 – 06/07/2024",
+        "current": false
+      },
+      {
+        "id": "pexp-3",
+        "role": "Legal Associate",
+        "org": "Ashique and Associates",
+        "period": "01/07/2023 – 01/11/2023",
+        "current": false
+      }
+    ],
+    "education": [
+      {
+        "id": "pedu-1",
+        "degree": "LLM",
+        "major": "Major: Law",
+        "result": "CGPA 3.43",
+        "year": "2024",
+        "institution": "Islamic University, Kushtia"
+      },
+      {
+        "id": "pedu-2",
+        "degree": "LLB",
+        "major": "Major: Law",
+        "result": "CGPA 3.28",
+        "year": "2023",
+        "institution": "Islamic University, Kushtia"
+      },
+      {
+        "id": "pedu-3",
+        "degree": "HSC",
+        "major": "Business Studies (Chattogram Board)",
+        "result": "GPA 4.83",
+        "year": "2016",
+        "institution": "Govt. College of Commerce, Chattogram"
+      },
+      {
+        "id": "pedu-4",
+        "degree": "SSC",
+        "major": "Business Studies (Chattogram Board)",
+        "result": "GPA 5.00",
+        "year": "2014",
+        "institution": "Agrabad Govt. Colony High School, Chattogram"
+      }
+    ],
+    "skills": [
+      "Handling civil and criminal litigation, drafting pleadings, and representing clients in court.",
+      "Vetting of property documents and furnishing legal opinion.",
+      "Drafting various security documents.",
+      "Drafting civil and property related legal documentation (deed, agreements, vetting, and corporate, banking & real estate legal work).",
+      "Asylum related legal issues.",
+      "Practicing in taxation, specializing in individual's income tax return."
+    ],
+    "languages": [
+      "Bangla",
+      "English"
+    ],
+    "itSkills": [
+      "MS Word",
+      "MS Excel",
+      "Windows"
+    ],
+    "interests": [
+      "Reading Books",
+      "Travelling"
+    ]
   }
 };

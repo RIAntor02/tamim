@@ -51,6 +51,8 @@
     { "source": "/tech", "destination": "/tech/index.html" },
     { "source": "/tech/", "destination": "/tech/index.html" },
     { "source": "/about", "destination": "/index.html" },
+    { "source": "/partner", "destination": "/index.html" },
+    { "source": "/partner/:slug", "destination": "/index.html" },
     { "source": "/services", "destination": "/index.html" },
     { "source": "/cases", "destination": "/index.html" },
     { "source": "/blog", "destination": "/index.html" },

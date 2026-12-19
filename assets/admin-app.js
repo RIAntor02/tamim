@@ -152,6 +152,7 @@
           state.data = Object.assign({}, window.DEFAULT_SITE_DATA, json);
           state.data.seo = Object.assign({}, window.DEFAULT_SITE_DATA.seo || {}, json.seo || {});
           state.data.analytics = Object.assign({}, window.DEFAULT_SITE_DATA.analytics || {}, json.analytics || {});
+          state.data.partner = Object.assign({}, window.DEFAULT_SITE_DATA.partner || {}, json.partner || {});
         }
       }
     } catch (_) {
@@ -388,7 +389,7 @@
     // 1. DASHBOARD
     if (state.activeTab === 'dashboard') {
       const kpis = [
-        { label: 'Editable Pages', val: '6 Pages', icon: 'LayoutDashboard', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', tab: 'pages' },
+        { label: 'Editable Pages', val: '7 Pages', icon: 'LayoutDashboard', color: 'bg-indigo-50 text-indigo-700 border-indigo-200', tab: 'pages' },
         { label: 'Total Blog Posts', val: (d.posts || []).length, icon: 'FileText', color: 'bg-blue-50 text-blue-700 border-blue-200', tab: 'posts' },
         { label: 'Legal Services', val: (d.services || []).length, icon: 'Briefcase', color: 'bg-amber-50 text-amber-800 border-amber-200', tab: 'services' },
         { label: 'Unread Messages', val: unreadCount, icon: 'Inbox', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', tab: 'inbox' }
@@ -485,6 +486,7 @@
       const pageDefs = [
         { key: 'home', label: 'Home Page', count: 8, icon: 'Home', url: '/' },
         { key: 'about', label: 'About Page', count: 3, icon: 'UserCircle', url: '/about' },
+        { key: 'partner', label: 'Partner Page', count: 4, icon: 'Users', url: '/partner' },
         { key: 'services', label: 'Services Page', count: 3, icon: 'Briefcase', url: '/services' },
         { key: 'cases', label: 'Cases Page', count: 2, icon: 'Scale', url: '/cases' },
         { key: 'blog', label: 'Blog Page', count: 2, icon: 'BookOpen', url: '/blog' },
@@ -929,6 +931,122 @@
               </div>
               <div class="lg:col-span-4">
                 ${renderInlineImageUploader('WhatsApp QR Code Image', 'contactPage.qrImage', d.contactPage.qrImage || '/images/whatsapp-qr.png', 'contact-qr', 'h-48 object-contain bg-white p-2')}
+              </div>
+            </div>
+          `)}
+        `;
+      }
+
+      // --- PAGE 7: CHAMBER PARTNER PAGE (4 SECTIONS) ---
+      if (curPage.key === 'partner') {
+        if (!d.partner) d.partner = JSON.parse(JSON.stringify(window.DEFAULT_SITE_DATA.partner || {}));
+        const pr = d.partner;
+        const pSkillsText = Array.isArray(pr.skills) ? pr.skills.join('\n') : '';
+        const pLangsText = Array.isArray(pr.languages) ? pr.languages.join(', ') : '';
+        const pItText = Array.isArray(pr.itSkills) ? pr.itSkills.join(', ') : '';
+        const pIntText = Array.isArray(pr.interests) ? pr.interests.join(', ') : '';
+
+        sectionsHtml = `
+          ${renderSectionCard('partner-1', '01', 'Partner Visibility, Profile & Photo', 'Shown immediately after the Hero on Home, inside About (/about#partner-profile), and on /partner', 'Users', `
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-emerald-950">Show Chamber Partner Section Site-Wide</p>
+                <p class="text-[11px] text-emerald-800">অফ করলে হোম, অ্যাবাউট ও /partner পেজ থেকে পার্টনার সেকশন লুকানো থাকবে।</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-900 cursor-pointer">
+                <input data-bind-check="partner.enabled" type="checkbox" class="w-4 h-4 accent-emerald-700" ${pr.enabled !== false ? 'checked' : ''} />
+                Enabled
+              </label>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div><label class="${LABEL_CLS}">Partner Full Name</label><input data-bind="partner.name" type="text" value="${esc(pr.name || '')}" class="${INPUT_CLS} font-bold" /></div>
+                <div><label class="${LABEL_CLS}">Role Badge (e.g. Partner)</label><input data-bind="partner.roleLabel" type="text" value="${esc(pr.roleLabel || 'Partner')}" class="${INPUT_CLS}" /></div>
+                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Eyebrow Tag</label><input data-bind="partner.eyebrow" type="text" value="${esc(pr.eyebrow || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Designation</label><input data-bind="partner.designation" type="text" value="${esc(pr.designation || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Court Affiliation</label><input data-bind="partner.court" type="text" value="${esc(pr.court || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Phone Number</label><input data-bind="partner.phone" type="text" value="${esc(pr.phone || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Formatted Phone Display</label><input data-bind="partner.phoneDisplay" type="text" value="${esc(pr.phoneDisplay || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">Email Address</label><input data-bind="partner.email" type="email" value="${esc(pr.email || '')}" class="${INPUT_CLS}" /></div>
+                <div><label class="${LABEL_CLS}">LinkedIn URL</label><input data-bind="partner.linkedin" type="text" value="${esc(pr.linkedin || '')}" class="${INPUT_CLS}" /></div>
+                <div class="sm:col-span-2"><label class="${LABEL_CLS}">Partner Chamber Address</label><input data-bind="partner.chamberAddress" type="text" value="${esc(pr.chamberAddress || '')}" class="${INPUT_CLS}" /></div>
+              </div>
+              <div class="lg:col-span-4">
+                ${renderInlineImageUploader('Partner Portrait Photo', 'partner.photo', pr.photo || '/images/partner-ash-hadul.png', 'partner-photo-inp', 'h-56 object-contain bg-white p-1')}
+              </div>
+            </div>
+          `)}
+
+          ${renderSectionCard('partner-2', '02', 'Summary, Career Objective & 4 Highlights', 'Main text shown on the Landing Page Partner section and /partner page', 'FileText', `
+            <div class="space-y-4">
+              <div><label class="${LABEL_CLS}">Landing Section Heading</label><input data-bind="partner.sectionHeading" type="text" value="${esc(pr.sectionHeading || '')}" class="${INPUT_CLS} font-bold" /></div>
+              <div><label class="${LABEL_CLS}">Professional Summary</label><textarea data-bind="partner.summary" rows="3" class="${INPUT_CLS}">${esc(pr.summary || '')}</textarea></div>
+              <div><label class="${LABEL_CLS}">Career Objective</label><textarea data-bind="partner.objective" rows="2" class="${INPUT_CLS}">${esc(pr.objective || '')}</textarea></div>
+              <div><label class="${LABEL_CLS}">Special Qualification</label><textarea data-bind="partner.specialQualification" rows="2" class="${INPUT_CLS}">${esc(pr.specialQualification || '')}</textarea></div>
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">4 Core Practice Pillar Cards (Home Showcase)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${(pr.highlights || []).map((hl, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <select data-bind="partner.highlights.${idx}.icon" data-rerender="1" class="${INPUT_CLS} py-1.5 text-xs">
+                        ${AVAILABLE_ICONS.map(ic => `<option value="${ic}" ${hl.icon === ic ? 'selected' : ''}>Icon: ${ic}</option>`).join('')}
+                      </select>
+                      <input data-bind="partner.highlights.${idx}.title" type="text" value="${esc(hl.title)}" placeholder="Title" class="${INPUT_CLS} py-1.5 text-xs font-bold" />
+                      <input data-bind="partner.highlights.${idx}.subtitle" type="text" value="${esc(hl.subtitle)}" placeholder="Subtitle" class="${INPUT_CLS} py-1.5 text-xs" />
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `)}
+
+          ${renderSectionCard('partner-3', '03', 'Work Experience Timeline', 'Add, edit or remove partner career history items', 'Briefcase', `
+            <div class="flex justify-end">
+              <button type="button" id="add-partner-exp-btn" class="btn-gold px-4 py-2 rounded-xl text-xs inline-flex items-center gap-1.5">${icon('Plus', 'w-4 h-4')} Add Experience</button>
+            </div>
+            <div class="space-y-3">
+              ${(pr.experience || []).map((ex, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                    <input data-bind="partner.experience.${idx}.role" type="text" value="${esc(ex.role)}" placeholder="Role / Title" class="${INPUT_CLS} sm:col-span-3 font-bold text-xs" />
+                    <input data-bind="partner.experience.${idx}.org" type="text" value="${esc(ex.org)}" placeholder="Organization / Chambers" class="${INPUT_CLS} sm:col-span-4 text-xs" />
+                    <input data-bind="partner.experience.${idx}.period" type="text" value="${esc(ex.period)}" placeholder="Period" class="${INPUT_CLS} sm:col-span-3 text-xs" />
+                    <button type="button" data-del-partner-exp="${esc(ex.id)}" class="sm:col-span-2 px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Remove</button>
+                  </div>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input data-bind-check="partner.experience.${idx}.current" type="checkbox" class="w-4 h-4 accent-emerald-700" ${ex.current ? 'checked' : ''} />
+                    Current Active Position
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          `)}
+
+          ${renderSectionCard('partner-4', '04', 'Academic Qualifications, Skills & Languages', 'Manage degrees, skill bullets, languages, IT skills & interests', 'Award', `
+            <div class="flex justify-end">
+              <button type="button" id="add-partner-edu-btn" class="btn-gold px-4 py-2 rounded-xl text-xs inline-flex items-center gap-1.5">${icon('Plus', 'w-4 h-4')} Add Degree</button>
+            </div>
+            <div class="space-y-3">
+              ${(pr.education || []).map((ed, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                  <input data-bind="partner.education.${idx}.degree" type="text" value="${esc(ed.degree)}" placeholder="Degree" class="${INPUT_CLS} sm:col-span-2 font-bold text-xs" />
+                  <input data-bind="partner.education.${idx}.major" type="text" value="${esc(ed.major)}" placeholder="Major / Board" class="${INPUT_CLS} sm:col-span-3 text-xs" />
+                  <input data-bind="partner.education.${idx}.result" type="text" value="${esc(ed.result)}" placeholder="CGPA/GPA" class="${INPUT_CLS} sm:col-span-2 text-xs" />
+                  <input data-bind="partner.education.${idx}.year" type="text" value="${esc(ed.year)}" placeholder="Year" class="${INPUT_CLS} sm:col-span-1 text-xs" />
+                  <input data-bind="partner.education.${idx}.institution" type="text" value="${esc(ed.institution)}" placeholder="Institution" class="${INPUT_CLS} sm:col-span-3 text-xs" />
+                  <button type="button" data-del-partner-edu="${esc(ed.id)}" class="sm:col-span-1 px-2 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">✕</button>
+                </div>
+              `).join('')}
+            </div>
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+              <div>
+                <label class="${LABEL_CLS}">Core Legal &amp; Tax Skills (1 per line)</label>
+                <textarea id="partner-skills-textarea" rows="5" class="${INPUT_CLS} text-xs">${esc(pSkillsText)}</textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label class="${LABEL_CLS}">Languages (comma-separated)</label><input id="partner-langs-input" type="text" value="${esc(pLangsText)}" class="${INPUT_CLS} text-xs" /></div>
+                <div><label class="${LABEL_CLS}">IT Skills (comma-separated)</label><input id="partner-it-input" type="text" value="${esc(pItText)}" class="${INPUT_CLS} text-xs" /></div>
+                <div><label class="${LABEL_CLS}">Interests (comma-separated)</label><input id="partner-int-input" type="text" value="${esc(pIntText)}" class="${INPUT_CLS} text-xs" /></div>
               </div>
             </div>
           `)}
@@ -2529,7 +2647,7 @@
     document.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.getAttribute('data-tab');
-        if (['home', 'about', 'services', 'cases', 'contact'].includes(target)) {
+        if (['home', 'about', 'partner', 'services', 'cases', 'contact'].includes(target)) {
           state.activeTab = 'pages';
           state.activePageKey = target;
         } else {
@@ -2599,6 +2717,53 @@
         render();
       });
     });
+
+    // Partner Experience / Education / Skills Bindings
+    const addPExp = document.getElementById('add-partner-exp-btn');
+    if (addPExp) addPExp.addEventListener('click', () => {
+      if (!state.data.partner) state.data.partner = {};
+      if (!Array.isArray(state.data.partner.experience)) state.data.partner.experience = [];
+      state.data.partner.experience.unshift({ id: 'pexp-' + Date.now(), role: 'Associate', org: 'Law Firm Name', period: '2026 – Present', current: false });
+      markDirty(); render();
+    });
+    document.querySelectorAll('[data-del-partner-exp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.data.partner.experience = (state.data.partner.experience || []).filter(x => x.id !== btn.getAttribute('data-del-partner-exp'));
+        markDirty(); render();
+      });
+    });
+
+    const addPEdu = document.getElementById('add-partner-edu-btn');
+    if (addPEdu) addPEdu.addEventListener('click', () => {
+      if (!state.data.partner) state.data.partner = {};
+      if (!Array.isArray(state.data.partner.education)) state.data.partner.education = [];
+      state.data.partner.education.push({ id: 'pedu-' + Date.now(), degree: 'Degree', major: 'Major', result: 'Result', year: '2026', institution: 'Institution' });
+      markDirty(); render();
+    });
+    document.querySelectorAll('[data-del-partner-edu]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.data.partner.education = (state.data.partner.education || []).filter(x => x.id !== btn.getAttribute('data-del-partner-edu'));
+        markDirty(); render();
+      });
+    });
+
+    const pSkillsTa = document.getElementById('partner-skills-textarea');
+    if (pSkillsTa) pSkillsTa.addEventListener('input', () => {
+      if (!state.data.partner) state.data.partner = {};
+      state.data.partner.skills = pSkillsTa.value.split('\n').map(s => s.trim()).filter(Boolean);
+      markDirty();
+    });
+    const bindCommaList = (elId, key) => {
+      const el = document.getElementById(elId);
+      if (el) el.addEventListener('input', () => {
+        if (!state.data.partner) state.data.partner = {};
+        state.data.partner[key] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+        markDirty();
+      });
+    };
+    bindCommaList('partner-langs-input', 'languages');
+    bindCommaList('partner-it-input', 'itSkills');
+    bindCommaList('partner-int-input', 'interests');
 
     // Safe ZIP Site Updater Controls
     const optData = document.getElementById('upd-opt-data');

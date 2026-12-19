@@ -58,6 +58,9 @@ module.exports = async function handler(req, res) {
       '- **Bar & Tax Enrollments**: Advocate, Judge Court, Dhaka; Income Tax Lawyer (ITP of National Board of Revenue — NBR); Member, Dhaka Bar Association',
       `- **Consultation Fee**: ${s.consultationFee || 'BDT 1,000'} (WhatsApp & Direct Chamber)`,
       `- **Primary Chamber**: ${s.officeAddress || ''}`,
+      (data.partner && data.partner.enabled !== false && data.partner.name)
+        ? `- **Chamber Partner**: ${data.partner.name} — ${data.partner.designation || 'Partner, Advocate & Income Tax Adviser'}, ${data.partner.court || 'District and Session Judge Court, Dhaka'} (${data.partner.chamberAddress || ''})`
+        : '',
       s.secondChamber ? `- **Evening / Second Chamber**: ${s.secondChamber}` : '',
       `- **Chamber & Phone Hours**: ${s.officeHours || ''}`,
       `- **Direct Phone & WhatsApp**: ${s.phoneDisplay || '+880 1776-754726'}`,
@@ -76,6 +79,7 @@ module.exports = async function handler(req, res) {
       '## Primary Website Pages',
       `- [Home](${baseUrl}/): Overview of Tax, Cyber Crime, Online Fraud & Judge Court Representation`,
       `- [About Advocate](${baseUrl}/about): Academic qualifications, NBR ITP credentials & courtroom background`,
+      (data.partner && data.partner.enabled !== false) ? `- [Chamber Partner](${baseUrl}/partner): ${data.partner.name || 'Ash-Hadul Islam Chowdhury'} — Advocate & Income Tax Adviser profile, litigation & tax expertise` : '',
       `- [Legal Services](${baseUrl}/services): Complete list of Income Tax, Cyber Law & Litigation services`,
       `- [Case Studies](${baseUrl}/cases): Representative legal & tax outcomes`,
       `- [Legal Insights & Blog](${baseUrl}/blog): Guides on Bangladesh Income Tax & Cyber Security Law`,
@@ -101,6 +105,7 @@ module.exports = async function handler(req, res) {
   const routes = [
     { path: '/', priority: '1.0', changefreq: 'weekly' },
     { path: '/about', priority: '0.85', changefreq: 'monthly' },
+    ...((data.partner && data.partner.enabled !== false) ? [{ path: '/partner', priority: '0.85', changefreq: 'monthly' }] : []),
     { path: '/services', priority: '0.95', changefreq: 'weekly' },
     { path: '/cases', priority: '0.80', changefreq: 'weekly' },
     { path: '/blog', priority: '0.85', changefreq: 'daily' },

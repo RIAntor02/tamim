@@ -562,3 +562,32 @@ h1, h2, h3, h4, .font-legal {
   }
   .wa-live-dot, .video-shimmer-bg { animation: none !important; }
 }
+
+/* Dedicated Chamber Partner Showcase Band (Realistic Warm Archival Linen) */
+.bg-sec-partner {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(184, 135, 53, 0.08) 0%, transparent 48%),
+    radial-gradient(circle at 88% 82%, rgba(22, 50, 91, 0.06) 0%, transparent 50%),
+    linear-gradient(180deg, #FBF9F4 0%, #F2ECE0 100%);
+}
+.partner-portrait-frame {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #D5CAB5;
+  box-shadow: 0 20px 44px -20px rgba(9, 20, 38, 0.22), 0 4px 14px -4px rgba(184, 135, 53, 0.14);
+}
+.partner-portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(145deg, rgba(232, 197, 116, 0.65), transparent 45%, rgba(22, 50, 91, 0.22));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.partner-timeline-dot {
+  box-shadow: 0 0 0 4px rgba(184, 135, 53, 0.18);
+}
