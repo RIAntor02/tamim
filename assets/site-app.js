@@ -410,6 +410,12 @@
         alumniOf: (state.data.partner.education && state.data.partner.education[0] && state.data.partner.education[0].institution) || 'Islamic University, Kushtia',
         telephone: state.data.partner.phoneDisplay || '+880 1625-660919',
         email: state.data.partner.email || 'esmam101@gmail.com',
+        address: state.data.partner.chamberAddress ? {
+          '@type': 'PostalAddress',
+          streetAddress: state.data.partner.chamberAddress,
+          addressLocality: 'Dhaka',
+          addressCountry: 'BD'
+        } : undefined,
         sameAs: state.data.partner.linkedin ? [state.data.partner.linkedin] : undefined,
         image: resolveAbsoluteUrl(state.data.partner.photo || '/images/partner-ash-hadul.png', baseOrigin),
         worksFor: { '@id': baseOrigin + '/#legal-service' },
@@ -1397,9 +1403,9 @@
                   <span class="text-gold shrink-0">${icon('Briefcase', 'w-4 h-4')}</span>
                   <span class="font-bold text-ink leading-tight line-clamp-1">${esc((curExp && curExp.org) || p.currentRole)}</span>
                 </div>` : ''}
-                <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/80 border border-[#DFD6C5]">
-                  <span class="text-emerald-700 shrink-0">${icon('MapPin', 'w-4 h-4')}</span>
-                  <span class="font-bold text-ink leading-tight line-clamp-1">${esc(p.shortChamber || p.chamberAddress || '')}</span>
+                <div class="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-white/80 border border-[#DFD6C5]">
+                  <span class="text-emerald-700 shrink-0 mt-0.5">${icon('MapPin', 'w-4 h-4')}</span>
+                  <span class="font-bold text-ink leading-tight">${esc(p.shortChamber || p.chamberAddress || '')}</span>
                 </div>
               </div>
               ${p.consultationFeeNote ? `<p class="text-xs font-bold text-emerald-900 bg-[#EAF6F1] border border-[#B7DFCC] rounded-xl px-3.5 py-2 inline-flex items-center gap-2">${icon('CheckCircle2', 'w-4 h-4 text-emerald-700 shrink-0')} <span>${esc(p.consultationFeeNote)}</span></p>` : ''}

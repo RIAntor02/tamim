@@ -33,7 +33,7 @@
     "whatsappCallLink": "",
     "mustChangeDefaultPassword": false,
     "logoUrl": "/images/site-logo.svg",
-    "adminPasswordHash": "pbkdf2_sha256$100000$ebb6b33c0b6d27d44a31c1b93135002b$6d360b0c3e857684ace96f038bf39d2c7a282f143b319996cbd62a83373d4546",
+    "adminPasswordHash": "pbkdf2_sha256$100000$44b5a067de5b49a8c7febc970b26e826$b7eadf2bd4873d8194880ba9c0dd430b6c8efdea540f1f236085b9b0f9df171b",
     "sessionVersion": 1
   },
   "header": {
@@ -698,7 +698,7 @@
   },
   "inquiries": [
     {
-      "id": "inq-1797701759172",
+      "id": "inq-1797751945987",
       "type": "contact",
       "name": "Test User",
       "phone": "01700000000",
@@ -708,7 +708,7 @@
       "subject": "",
       "message": "Hello",
       "status": "unread",
-      "createdAt": "2026-12-19T17:35:59.172Z",
+      "createdAt": "2026-12-20T07:32:25.987Z",
       "whatsappStatus": "not_configured",
       "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
     },
@@ -746,8 +746,8 @@
     "seoTitle": "Tax & Tech Legal | Advocate S. M. Mahmudul (Tamim) — Tax, Digital Law & Cyber Crimes",
     "seoDescription": "Trusted legal consultancy & courtroom representation by Advocate S. M. Mahmudul (Tamim) — LL.B (Hon's), LL.M (1st Class), IU, Advocate Judge Court Dhaka & Income Tax Lawyer (ITP of NBR). Consultation Fee: BDT 1,000.",
     "canonicalBaseUrl": "",
-    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal, Advocate Ash-Hadul Islam Chowdhury, Purana Paltan Income Tax Adviser",
-    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল, অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী",
+    "keywordsEn": "Income Tax Lawyer Dhaka, NBR Tax Return Bangladesh, Cyber Crime Lawyer Dhaka, Digital Security Act Lawyer, Financial Fraud Advocate Bangladesh, Advocate S. M. Mahmudul Tamim, Tax & Tech Legal, Advocate Ash-Hadul Islam Chowdhury, Segunbagicha Income Tax Adviser",
+    "keywordsBn": "আয়কর আইনজীবী ঢাকা, ইনকাম ট্যাক্স রিটার্ন বাংলাদেশ, সাইবার ক্রাইম আইনজীবী, অনলাইন প্রতারণা মামলা, অ্যাডভোকেট এস এম মাহমুদুল তামিম, ট্যাক্স অ্যান্ড টেক লিগ্যাল, অ্যাডভোকেট আশ-হাদুল ইসলাম চৌধুরী, সেগুনবাগিচা অ্যাডভোকেট",
     "ogImage": "/images/hero-banner.jpg",
     "robotsIndex": true,
     "priceRange": "BDT 1,000",
@@ -791,7 +791,7 @@
     "phoneDisplay": "+880 1625-660919",
     "email": "esmam101@gmail.com",
     "linkedin": "https://linkedin.com/in/ash-hadul-islam-chowdhury",
-    "chamberAddress": "Room no. 805, Al Razi Complex, Purana Paltan, Dhaka",
+    "chamberAddress": "Suite no. 2, Floor- 2, Nakshi Homes, Segunbagicha, Dhaka",
     "currentRole": "Associate at Falcon Legal & Tax Solution (01 January 2025 – Present)",
     "summary": "An experienced legal professional specializing in court practice, corporate legal affairs, income tax, and documentation. Proficient in legal research, compliance, and problem-solving to drive effective governance across litigation, corporate, banking, and real estate operations in Bangladesh.",
     "objective": "To apply extensive experience in corporate and financial legal affairs, court practice, and documentation to support effective governance and compliance in reputable organizations across Bangladesh.",
@@ -896,7 +896,7 @@
       "Reading Books",
       "Travelling"
     ],
-    "shortChamber": "Al Razi Complex, Purana Paltan",
+    "shortChamber": "Suite no. 2, Floor- 2, Nakshi Homes, Segunbagicha, Dhaka",
     "shortEducation": "LLM (3.43) & LLB (3.28), IU",
     "bannerImage": "/images/courthouse-scales.jpg",
     "consultationFeeNote": "",
@@ -911,8 +911,8 @@
       "roleLabel": "পার্টনার",
       "designation": "পার্টনার • অ্যাডভোকেট ও ইনকাম ট্যাক্স অ্যাডভাইজার",
       "court": "জেলা ও দায়রা জজ আদালত, ঢাকা",
-      "chamberAddress": "রুম নং ৮০৫, আল-রাজী কমপ্লেক্স, পুরানা পল্টন, ঢাকা",
-      "shortChamber": "আল-রাজী কমপ্লেক্স, পুরানা পল্টন",
+      "chamberAddress": "স্যুট নং ২, ফ্লোর- ২, নকশী হোমস, সেগুনবাগিচা, ঢাকা",
+      "shortChamber": "স্যুট নং ২, ফ্লোর- ২, নকশী হোমস, সেগুনবাগিচা, ঢাকা",
       "shortEducation": "এলএল.এম (৩.৪৩) ও এলএল.বি (৩.২৮), ইবি",
       "currentRole": "অ্যাসোসিয়েট, ফ্যালকন লিগ্যাল অ্যান্ড ট্যাক্স সলিউশন (০১ জানুয়ারি ২০২৫ – বর্তমান)",
       "consultationFeeNote": "",
