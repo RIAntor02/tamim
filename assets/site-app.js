@@ -129,6 +129,9 @@
       const chev = btn.querySelector('.mega-chev');
       if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
     });
+
+    const megaBg = document.getElementById('mega-backdrop');
+    if (megaBg) megaBg.classList.toggle('is-open', Boolean(activeMega));
   }
 
   function closeMega() {
@@ -840,20 +843,18 @@
       if (mKey) {
         return `
           <button type="button" data-mega-btn="${mKey}" data-nav-track="${esc(link.href)}" aria-expanded="false"
-                  class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
+                  class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light is-active' : 'text-slate-100'}">
             <span class="text-gold-light">${icon(navIconName, 'w-4 h-4')}</span>
             <span>${esc(link.label)}</span>
             <span class="mega-chev inline-flex text-slate-300">${icon('ChevronDown', 'w-3.5 h-3.5')}</span>
-            <span class="nav-underline absolute bottom-0 left-3 right-3 h-[2px] bg-[var(--accent-gold-light)] ${active ? 'block' : 'hidden'}"></span>
           </button>`;
       }
 
       return `
         <a href="${esc(link.href)}" data-nav="${esc(link.href)}" data-nav-track="${esc(link.href)}"
-           class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light' : 'text-slate-100'}">
+           class="nav-item-link flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-semibold relative whitespace-nowrap ${active ? 'text-gold-light is-active' : 'text-slate-100'}">
           <span class="text-gold-light">${icon(navIconName, 'w-4 h-4')}</span>
           <span>${esc(link.label)}</span>
-          <span class="nav-underline absolute bottom-0 left-3 right-3 h-[2px] bg-[var(--accent-gold-light)] ${active ? 'block' : 'hidden'}"></span>
         </a>`;
     }).join('');
 
@@ -1179,11 +1180,7 @@
       const active = href === '/' ? state.path === '/' : state.path.startsWith(href);
       el.classList.toggle('text-gold-light', active);
       el.classList.toggle('text-slate-100', !active);
-      const ul = el.querySelector('.nav-underline');
-      if (ul) {
-        ul.classList.toggle('block', active);
-        ul.classList.toggle('hidden', !active);
-      }
+      el.classList.toggle('is-active', active);
     });
     renderMobileDrawer();
   }
@@ -1330,7 +1327,8 @@
 
     return `
       <!-- SECTION 1.5: CHAMBER PARTNER SHOWCASE (IMMEDIATELY AFTER HERO) -->
-      <section id="partner-showcase" class="sec-textured relative w-full bg-sec-partner border-t-2 border-[var(--accent-gold)] border-b border-[#DED3BE] py-12 sm:py-16 lg:py-20 overflow-hidden">
+      <section id="partner-showcase" class="sec-textured relative w-full bg-sec-partner border-t-2 border-[var(--accent-gold)] border-b border-[#D8CBB2] py-12 sm:py-16 lg:py-20 overflow-hidden">
+        <div class="bg-pattern-guilloche"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
@@ -1349,8 +1347,8 @@
                   <p class="text-xs font-extrabold text-brand">${esc(p.designation)}</p>
                   <p class="text-[11px] font-medium text-muted">${esc(p.court)}</p>
                   <div class="flex flex-wrap items-center justify-center gap-2 pt-2.5">
-                    ${telHref ? `<a href="${esc(telHref)}" aria-label="Call Partner" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EDF3FC] hover:bg-[#DCE8FA] border border-[#C7D8F4] text-brand text-[11px] font-bold transition-colors">${icon('PhoneCall', 'w-3 h-3')} ${esc(p.phoneDisplay || p.phone)}</a>` : ''}
-                    ${p.linkedin ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="Partner LinkedIn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/25 text-[#0A66C2] text-[11px] font-bold transition-colors">LinkedIn ${icon('ArrowUpRight', 'w-3 h-3')}</a>` : ''}
+                    ${telHref ? `<a href="${esc(telHref)}" aria-label="Call Partner" class="partner-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EDF3FC] hover:bg-[#DCE8FA] border border-[#C7D8F4] text-brand text-[11px] font-bold">${icon('PhoneCall', 'w-3 h-3')} ${esc(p.phoneDisplay || p.phone)}</a>` : ''}
+                    ${p.linkedin ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener noreferrer" aria-label="Partner LinkedIn" class="partner-pill inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/25 text-[#0A66C2] text-[11px] font-bold">LinkedIn ${icon('ArrowUpRight', 'w-3 h-3')}</a>` : ''}
                   </div>
                 </div>
               </div>
@@ -1420,7 +1418,7 @@
                   ${icon('Calendar', 'w-4 h-4')}
                   <span>${esc(t('consultWithPartner'))}</span>
                 </button>
-                <a href="/about#partner-profile" data-nav="/about#partner-profile" class="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-extrabold text-brand underline px-2 py-1.5">
+                <a href="/about#partner-profile" data-nav="/about#partner-profile" class="link-editorial justify-center sm:justify-start text-xs sm:text-sm text-brand px-1 py-1.5">
                   ${esc(t('viewInAbout'))} ${icon('ArrowUpRight', 'w-3.5 h-3.5')}
                 </a>
               </div>
@@ -1454,6 +1452,7 @@
           <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}" style="object-position: right center;" />
           <div class="scrim-hero"></div>
         </div>
+        <div class="bg-pattern-fluted"></div>
 
         <div class="lg:hidden relative w-full bg-hero border-b border-white/15 overflow-hidden">
           <img src="${esc(hero.heroImage || '/images/hero-banner.jpg')}" alt="${esc(s.advocateName)}"
@@ -1511,17 +1510,17 @@
       ${renderPartnerShowcaseSection()}
 
       <!-- SECTION 2: TRUSTED BY CLIENTS -->
-      <section class="sec-textured w-full bg-sec-trusted border-b border-[#DED2BC] py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section class="sec-textured relative w-full bg-sec-trusted border-b border-[#D5C6AA] py-9 sm:py-10 overflow-hidden">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="flex items-center justify-center gap-4 mb-6">
-            <span class="h-[1px] w-12 sm:w-28 bg-[#C8B99E]"></span>
-            <p class="text-xs uppercase tracking-[0.2em] text-ink font-extrabold text-center">${esc(tb.title)}</p>
-            <span class="h-[1px] w-12 sm:w-28 bg-[#C8B99E]"></span>
+            <span class="h-[1px] w-12 sm:w-32 bg-gradient-to-r from-transparent to-[#B3832E]/70"></span>
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-brand font-extrabold text-center">${esc(tb.title)}</p>
+            <span class="h-[1px] w-12 sm:w-32 bg-gradient-to-l from-transparent to-[#B3832E]/70"></span>
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             ${(tb.items || []).map((item, idx) => `
-              <div class="flex items-center justify-start lg:justify-center gap-2.5 sm:gap-3 bg-white/80 lg:bg-transparent border border-[#D7CCB8] lg:border-0 rounded-xl p-3 lg:p-0 lg:px-2 ${idx > 0 ? 'lg:border-l lg:border-[#D7CCB8]' : ''}">
-                <span class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-[#D7CCB8] flex items-center justify-center text-brand shrink-0">
+              <div class="trusted-seal flex items-center justify-start lg:justify-center gap-2.5 sm:gap-3.5 bg-white/85 lg:bg-transparent border border-[#D7CCB8] lg:border-0 rounded-xl p-3 lg:p-0 lg:px-3 ${idx > 0 ? 'lg:border-l lg:border-[#C9B99B]' : ''}">
+                <span class="trusted-seal-icon w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border border-[#CEBE9F] flex items-center justify-center text-brand shrink-0">
                   ${icon(item.icon, 'w-4 h-4 sm:w-5 sm:h-5')}
                 </span>
                 <span class="text-xs sm:text-sm font-bold text-ink leading-snug">${esc(item.label)}</span>
@@ -1532,12 +1531,14 @@
       </section>
 
       <!-- SECTION 2.5: FEATURED VIDEO BRIEFING (SCROLL AUTOPLAY) -->
-      <section id="featured-video-section" class="sec-textured relative py-14 sm:py-20 bg-sec-briefing border-b border-[#DFD8CA] overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="featured-video-section" class="sec-textured relative py-14 sm:py-20 bg-sec-briefing border-b border-[#D5DCE6] overflow-hidden">
+        <div class="bg-pattern-ledger"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <!-- Left: Mobile & Desktop Optimized 16:9 Video Frame -->
             <div class="lg:col-span-6 w-full">
-              <div class="rounded-2xl overflow-hidden border-2 border-[#D2DCE8] bg-[#091426] shadow-lg">
+              <div class="video-frame-wrapper">
+              <div class="relative z-10 rounded-2xl overflow-hidden border border-[#C6D2E2] bg-[#081325] shadow-xl">
                 <div class="h-1.5 bg-[var(--accent-gold)]"></div>
                 <div id="scroll-video-player-host" data-video-url="${esc(s.introVideoUrl || '')}" class="video-embed-frame">
                   <button type="button" id="scroll-video-play-trigger" aria-label="Play Video Briefing"
@@ -1555,6 +1556,7 @@
                     </div>
                   </button>
                 </div>
+              </div>
               </div>
             </div>
 
@@ -1612,9 +1614,10 @@
           <img src="${esc(srvSec.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-white"></div>
         </div>
+        <div class="bg-pattern-ledger"></div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-line">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-7 mb-10 border-b border-[#D9CEB8]">
             <div class="max-w-2xl">
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(srvSec.eyebrow)}</p>
               <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-2">${esc(srvSec.heading)}</h2>
@@ -1631,11 +1634,12 @@
               const num = String(idx + 1).padStart(2, '0');
               return `
                 <a href="/services#${esc(srv.slug)}" data-nav="/services#${esc(srv.slug)}"
-                   class="min-card rounded-xl overflow-hidden flex flex-col justify-between w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
-                  <div class="h-36 overflow-hidden relative bg-slate-100">
+                   class="min-card has-own-bar rounded-xl overflow-hidden flex flex-col justify-between w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]">
+                  <div class="h-40 overflow-hidden relative bg-slate-100">
                     <img src="${esc(srv.image || '/images/law-desk-gavel.jpg')}" alt="${esc(srv.title)}" loading="lazy" class="card-media-zoom w-full h-full object-cover" />
-                    <div class="absolute top-0 inset-x-0 h-1 ${ac.bar}"></div>
-                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-extrabold text-ink">${num}</span>
+                    <div class="card-top-stripe absolute top-0 inset-x-0 h-1 ${ac.bar}"></div>
+                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#081325]/45 to-transparent pointer-events-none"></div>
+                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-md bg-[#081325]/80 border border-[var(--accent-gold-light)]/50 text-[11px] font-extrabold text-gold-light tracking-wider">${num}</span>
                   </div>
                   <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-white">
                     <div>
@@ -1658,57 +1662,60 @@
         </div>
       </section>
 
-      <!-- SECTION 4: WHY CHOOSE -->
-      <section class="sec-textured relative bg-sec-why border-b border-[#C8D9CE] py-14 sm:py-20 overflow-hidden">
+      <!-- SECTION 4: WHY CHOOSE (DARK OXFORD NAVY CHAMBERS BAND FOR STRONG RHYTHM) -->
+      <section class="sec-textured relative bg-sec-why-dark text-white border-y-2 border-[var(--accent-gold)]/70 py-14 sm:py-20 overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(wc.backgroundImage || '/images/courthouse-bg.jpg')}" alt="" loading="lazy" />
-          <div class="scrim-light-sage"></div>
+          <div class="scrim-dark-heritage"></div>
         </div>
+        <div class="bg-pattern-fluted"></div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
             <div class="lg:col-span-5">
-              <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-emerald-800">${esc(t('chamberStandards'))}</p>
-              <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink leading-tight mt-2">${esc(wc.heading)}</h2>
-              <p class="text-body text-sm sm:text-base mt-4 leading-relaxed">${esc(wc.description)}</p>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-[var(--accent-gold-light)]/45 text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-light">
+                ${icon('ShieldCheck', 'w-3.5 h-3.5')} ${esc(t('chamberStandards'))}
+              </span>
+              <h2 class="font-legal text-2xl sm:text-4xl font-bold text-white leading-tight mt-3">${esc(wc.heading)}</h2>
+              <p class="text-slate-200/90 text-sm sm:text-base mt-4 leading-relaxed">${esc(wc.description)}</p>
               <div class="mt-6">
-                <a href="/about" data-nav="/about" class="inline-flex items-center gap-2 text-sm font-extrabold text-brand underline">
-                  ${esc(t('meetAdvocate'))} ${esc(s.advocateName)} ${icon('ArrowRight', 'w-4 h-4')}
+                <a href="/about" data-nav="/about" class="link-editorial text-sm text-gold-light">
+                  <span>${esc(t('meetAdvocate'))} ${esc(s.advocateName)}</span>
+                  <span class="link-arrow inline-flex">${icon('ArrowRight', 'w-4 h-4')}</span>
                 </a>
               </div>
             </div>
             <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              ${(wc.items || []).map((item, idx) => {
-                const ac = getAccent('', idx);
-                return `
-                  <div class="hover-chip bg-white border border-[#C9DBD0] rounded-xl p-3.5 sm:p-5 text-center">
-                    <div class="w-11 h-11 rounded-lg ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} flex items-center justify-center mx-auto mb-3.5">
-                      ${icon(item.icon, 'w-5 h-5')}
-                    </div>
-                    <p class="font-legal text-sm font-bold text-ink leading-snug">${esc(item.title)}</p>
-                    <p class="text-xs font-semibold text-muted mt-1">${esc(item.subtitle)}</p>
-                  </div>`;
-              }).join('')}
+              ${(wc.items || []).map((item) => `
+                <div class="pillar-dark-card rounded-2xl p-4 sm:p-5 text-center">
+                  <div class="pillar-icon-wrap w-12 h-12 rounded-xl bg-white/10 border border-[var(--accent-gold-light)]/40 text-gold-light flex items-center justify-center mx-auto mb-3.5">
+                    ${icon(item.icon, 'w-5 h-5')}
+                  </div>
+                  <p class="font-legal text-sm font-bold text-white leading-snug">${esc(item.title)}</p>
+                  <p class="text-xs font-medium text-slate-300 mt-1.5">${esc(item.subtitle)}</p>
+                </div>`).join('')}
             </div>
           </div>
         </div>
       </section>
 
       <!-- SECTION 5: NOTABLE LEGAL OUTCOMES -->
-      <section class="sec-textured relative py-14 sm:py-20 bg-sec-cases border-b border-[#CBD6E2] overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-cases border-b border-[#C6D2E0] overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(casesSec.backgroundImage || '/images/law-desk-gavel.jpg')}" alt="" loading="lazy" />
           <div class="scrim-light-slate"></div>
         </div>
+        <div class="bg-pattern-ledger"></div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-10 border-b border-[#C9D5E3]">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-brand font-extrabold">${esc(t('provenTrackRecord'))}</p>
               <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-1.5">${esc(t('notableLegalOutcomes'))}</h2>
             </div>
-            <a href="/cases" data-nav="/cases" class="text-sm font-extrabold text-brand underline inline-flex items-center gap-1.5">
-              ${esc(t('viewAllCaseStudies'))} ${icon('ArrowRight', 'w-4 h-4')}
+            <a href="/cases" data-nav="/cases" class="link-editorial text-sm text-brand shrink-0">
+              <span>${esc(t('viewAllCaseStudies'))}</span>
+              <span class="link-arrow inline-flex">${icon('ArrowRight', 'w-4 h-4')}</span>
             </a>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1716,36 +1723,44 @@
               const cat = getCategory(c.categoryId);
               const ac = getAccent('', idx);
               return `
-                <div class="min-card rounded-xl p-5 sm:p-6 space-y-3.5">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="px-3 py-1 rounded-md text-xs font-bold ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} inline-flex items-center gap-1.5">
-                      ${icon(cat ? cat.icon : 'Scale', 'w-3.5 h-3.5')} ${esc(cat ? cat.name : t('caseStudy'))}
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-bold bg-[#EAF6F1] text-emerald-800 border border-[#B7DFCC]">
-                      ${icon('CheckCircle2', 'w-3.5 h-3.5')} ${esc(c.outcome)} (${esc(c.year)})
-                    </span>
+                <button type="button" data-open-case="${esc(c.id)}" class="min-card case-dossier-card text-left rounded-xl p-5 sm:p-6 space-y-3.5 cursor-pointer flex flex-col justify-between h-full">
+                  <div class="space-y-3.5 w-full">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      <span class="px-3 py-1 rounded-md text-xs font-bold ${ac.chipBg} ${ac.chipText} border ${ac.chipBorder} inline-flex items-center gap-1.5">
+                        ${icon(cat ? cat.icon : 'Scale', 'w-3.5 h-3.5')} ${esc(cat ? cat.name : t('caseStudy'))}
+                      </span>
+                      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-bold bg-[#EAF6F1] text-emerald-800 border border-[#B7DFCC]">
+                        ${icon('CheckCircle2', 'w-3.5 h-3.5')} ${esc(c.outcome)} (${esc(c.year)})
+                      </span>
+                    </div>
+                    <h3 class="font-legal text-lg sm:text-xl font-bold text-ink leading-snug">${esc(c.title)}</h3>
+                    <p class="text-sm text-body leading-relaxed">${esc(c.summary)}</p>
+                    <p class="text-xs text-ink bg-[#F5F8FC] px-3.5 py-2.5 rounded-lg border border-slate-200">
+                      <strong class="text-brand">${esc(t('outcomeLabel'))}</strong> ${esc(c.result)}
+                    </p>
                   </div>
-                  <h3 class="font-legal text-lg sm:text-xl font-bold text-ink leading-snug">${esc(c.title)}</h3>
-                  <p class="text-sm text-body leading-relaxed">${esc(c.summary)}</p>
-                  <p class="text-xs text-ink bg-[#F5F8FC] px-3.5 py-2.5 rounded-lg border border-slate-200">
-                    <strong class="text-brand">${esc(t('outcomeLabel'))}</strong> ${esc(c.result)}
-                  </p>
-                </div>`;
+                  <div class="w-full pt-3 mt-1 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-brand uppercase tracking-wider">
+                    <span>${esc(t('clickStrategy'))}</span>
+                    <span class="card-arrow inline-flex">${icon('ArrowRight', 'w-4 h-4')}</span>
+                  </div>
+                </button>`;
             }).join('')}
           </div>
         </div>
       </section>
 
       <!-- SECTION 6: LATEST ARTICLES & INSIGHTS -->
-      <section class="sec-textured py-14 sm:py-20 bg-sec-blog border-b border-[#E2D6BE]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-blog border-b border-[#DDD0B6] overflow-hidden">
+        <div class="bg-pattern-ledger"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-10 border-b border-[#DECFAF]">
             <div>
               <p class="text-xs uppercase tracking-[0.22em] text-gold font-extrabold">${esc(t('legalKnowledgeBase'))}</p>
               <h2 class="font-legal text-2xl sm:text-4xl font-bold text-ink mt-1.5">${esc(t('latestArticlesHeading'))}</h2>
             </div>
-            <a href="/blog" data-nav="/blog" class="text-sm font-extrabold text-brand underline inline-flex items-center gap-1.5">
-              ${esc(t('readAllArticles'))} ${icon('ArrowRight', 'w-4 h-4')}
+            <a href="/blog" data-nav="/blog" class="link-editorial text-sm text-brand shrink-0">
+              <span>${esc(t('readAllArticles'))}</span>
+              <span class="link-arrow inline-flex">${icon('ArrowRight', 'w-4 h-4')}</span>
             </a>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1792,15 +1807,16 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             ${reviews.map(r => `
-              <div class="min-card rounded-xl p-6 flex flex-col justify-between">
-                <div>
+              <div class="min-card quote-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <span class="quote-mark-bg" aria-hidden="true">&ldquo;</span>
+                <div class="relative z-10">
                   <div class="flex items-center gap-1 text-amber-500 mb-4">
                     ${Array.from({ length: r.rating || 5 }).map(() => icon('Star', 'w-4 h-4', 'currentColor')).join('')}
                   </div>
-                  <p class="text-sm text-ink leading-relaxed italic">&ldquo;${esc(r.quote)}&rdquo;</p>
+                  <p class="text-sm sm:text-[15px] text-ink leading-relaxed italic">&ldquo;${esc(r.quote)}&rdquo;</p>
                 </div>
-                <div class="pt-5 mt-5 border-t border-slate-200 flex items-center gap-3">
-                  <span class="w-10 h-10 rounded-full bg-[#EDF3FC] border border-[#C7D8F4] text-brand font-bold text-sm flex items-center justify-center shrink-0">${esc((r.name || 'C').charAt(0))}</span>
+                <div class="relative z-10 pt-5 mt-5 border-t border-slate-200/80 flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-full bg-hero border border-[var(--accent-gold)]/55 text-gold-light font-legal font-bold text-sm flex items-center justify-center shrink-0">${esc((r.name || 'C').charAt(0))}</span>
                   <div>
                     <p class="font-bold text-ink text-sm">${esc(r.name)}</p>
                     <p class="text-xs font-semibold text-muted">${esc(r.role)}</p>
@@ -1813,24 +1829,26 @@
       </section>
 
       <!-- SECTION 8: FINAL CTA BANNER -->
-      <section class="sec-textured relative py-14 sm:py-16 bg-sec-cta text-white overflow-hidden">
+      <section class="sec-textured relative py-14 sm:py-20 bg-sec-cta border-t-2 border-[var(--accent-gold)]/75 text-white overflow-hidden">
         <div class="bg-photo-layer">
           <img src="${esc(cta.backgroundImage || '/images/courthouse-scales.jpg')}" alt="" loading="lazy" />
           <div class="scrim-cta"></div>
         </div>
+        <div class="bg-pattern-fluted"></div>
         <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5 z-10">
-          <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/10 border border-white/25 text-gold-light text-xs font-bold uppercase tracking-widest">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/10 border border-[var(--accent-gold-light)]/45 text-gold-light text-xs font-bold uppercase tracking-widest">
             ${icon('Scale', 'w-3.5 h-3.5')} ${esc(s.consultationFeeNote)}
           </span>
-          <h2 class="font-legal text-2xl sm:text-4xl font-bold text-white">${esc(cta.heading)}</h2>
-          <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base">${esc(cta.subheading)}</p>
+          <h2 class="font-legal text-2xl sm:text-4xl font-bold text-white leading-tight">${esc(cta.heading)}</h2>
+          <div class="chambers-rule w-28 mx-auto opacity-85"></div>
+          <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">${esc(cta.subheading)}</p>
           <div class="flex flex-col sm:flex-row flex-wrap justify-center items-stretch sm:items-center gap-3 sm:gap-4 pt-2 max-w-md sm:max-w-none mx-auto">
             <button data-open-consult="" class="btn-gold w-full sm:w-auto px-6 sm:px-8 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center justify-center gap-2">
               ${icon('MessageCircle', 'w-4 h-4')}
               <span>${esc(cta.buttonText)}</span>
               ${icon('ArrowRight', 'w-4 h-4')}
             </button>
-            <a href="/contact" data-nav="/contact" class="w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full bg-white text-ink font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 border border-white">
+            <a href="/contact" data-nav="/contact" class="btn-ivory w-full sm:w-auto px-6 sm:px-7 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center justify-center gap-2">
               ${icon('PhoneCall', 'w-4 h-4 text-brand')} ${esc(t('contactChamber'))}
             </a>
           </div>
@@ -1846,6 +1864,7 @@
           <img src="${esc(bgImage)}" alt="" />
           <div class="scrim-dark-banner"></div>
         </div>
+        <div class="bg-pattern-fluted"></div>
         <div class="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5 z-10">
           <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-[var(--accent-gold)]/60 text-gold-light text-xs font-bold uppercase tracking-widest">
             ${icon('Scale', 'w-3.5 h-3.5')} ${esc(eyebrow)}
@@ -2041,8 +2060,8 @@
           ${services.map((srv, idx) => {
             const ac = getAccent(srv.color, idx);
             return `
-              <div id="${esc(srv.slug)}" class="min-card rounded-xl overflow-hidden scroll-mt-24">
-                <div class="h-1.5 ${ac.bar}"></div>
+              <div id="${esc(srv.slug)}" class="min-card has-own-bar rounded-xl overflow-hidden scroll-mt-24">
+                <div class="card-top-stripe h-1.5 ${ac.bar}"></div>
                 <div class="p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   <div class="lg:col-span-5 space-y-4">
                     <div class="rounded-xl overflow-hidden border border-slate-200 h-44 bg-slate-100">
@@ -2086,10 +2105,10 @@
             ${faqs.map(faq => {
               const open = state.openFaqId === faq.id;
               return `
-                <div class="faq-item rounded-xl bg-white border border-slate-300 overflow-hidden">
-                  <button data-toggle-faq="${esc(faq.id)}" class="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4">
+                <div class="faq-item ${open ? 'is-open' : ''} rounded-xl bg-white border border-slate-300 overflow-hidden">
+                  <button data-toggle-faq="${esc(faq.id)}" aria-expanded="${open ? 'true' : 'false'}" class="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#FAF8F3] transition-colors">
                     <span class="font-legal text-sm sm:text-lg font-bold text-ink">${esc(faq.question)}</span>
-                    <span class="text-brand shrink-0">${icon('ChevronDown', 'w-5 h-5')}</span>
+                    <span class="faq-chev text-brand shrink-0">${icon('ChevronDown', 'w-5 h-5')}</span>
                   </button>
                   ${open ? `<div class="px-5 sm:px-6 pb-5 pt-3 text-sm text-body font-medium leading-relaxed bg-[#FAF8F3] border-t border-slate-200">${esc(faq.answer)}</div>` : ''}
                 </div>`;
@@ -2392,7 +2411,7 @@
                     </div>
                   </div>
                 ` : `
-                  <form id="contact-form" class="space-y-5">
+                  <form id="contact-form" class="legal-form space-y-5">
                     <div id="contact-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
@@ -2650,7 +2669,7 @@
                   </div>
                 </div>
               ` : `
-                <form id="consult-form" class="space-y-4">
+                <form id="consult-form" class="legal-form space-y-4">
                   <div id="consult-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"></div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -2869,7 +2888,12 @@
         ${renderNavbar()}
         <main id="page-stage" class="flex-1 pt-[76px]"></main>
         ${renderFooter()}
+        <div id="mega-backdrop" aria-hidden="true"></div>
         <div id="modal-root"></div>
+        <button type="button" id="back-to-top-btn" aria-label="Back to top"
+                class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-hero text-gold-light border border-[var(--accent-gold)]/70 shadow-lg flex items-center justify-center cursor-pointer">
+          ${icon('ArrowUp', 'w-4 h-4 sm:w-5 sm:h-5')}
+        </button>
         <a href="${esc(waHref)}" target="_blank" rel="noreferrer" aria-label="WhatsApp Message Always Open"
            class="btn-whatsapp fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2.5 bg-emerald-700 text-white px-3.5 sm:px-4 py-2.5 rounded-full border border-emerald-500/70 shadow-lg">
           <span class="relative flex items-center justify-center shrink-0">
@@ -3042,6 +3066,31 @@
         renderMobileDrawer();
       });
     }
+
+    const megaBgEl = document.getElementById('mega-backdrop');
+    if (megaBgEl) {
+      megaBgEl.addEventListener('click', () => closeMega());
+    }
+
+    const backTopBtn = document.getElementById('back-to-top-btn');
+    if (backTopBtn) {
+      backTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (window.__ttdScrollHandler) {
+      window.removeEventListener('scroll', window.__ttdScrollHandler);
+    }
+    window.__ttdScrollHandler = () => {
+      const y = window.scrollY || 0;
+      const hdr = document.getElementById('site-header');
+      if (hdr) hdr.classList.toggle('is-scrolled', y > 18);
+      const btt = document.getElementById('back-to-top-btn');
+      if (btt) btt.classList.toggle('is-visible', y > 420);
+    };
+    window.addEventListener('scroll', window.__ttdScrollHandler, { passive: true });
+    window.__ttdScrollHandler();
   }
 
   function initScrollAutoplayVideo(stage) {

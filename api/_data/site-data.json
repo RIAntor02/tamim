@@ -698,6 +698,21 @@
   },
   "inquiries": [
     {
+      "id": "inq-1798218944407",
+      "type": "contact",
+      "name": "Test User",
+      "phone": "01700000000",
+      "email": "",
+      "service": "General Legal Inquiry",
+      "preferredDate": "",
+      "subject": "",
+      "message": "Hello",
+      "status": "unread",
+      "createdAt": "2026-12-25T17:15:44.408Z",
+      "whatsappStatus": "not_configured",
+      "whatsappDetail": "CallMeBot API Key not configured in /tech -> Settings."
+    },
+    {
       "id": "inq-1797751945987",
       "type": "contact",
       "name": "Test User",
